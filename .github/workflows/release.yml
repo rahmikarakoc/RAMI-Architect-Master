@@ -1,0 +1,48 @@
+name: Release Package Verification
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    name: Build Wheel/SDist & Verify Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build twine
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Validate package metadata with twine
+        run: twine check dist/*
+
+      - name: Smoke-test installed wheel
+        run: |
+          python -m pip install dist/*.whl
+          architect-master validate-kb --kb-dir knowledge_base --schemas-dir schemas
+          architect-master generate-schemas --out-dir schemas --check
+
+      - name: Upload release distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: architect-master-dist
+          path: dist/
+          retention-days: 30

@@ -1,0 +1,164 @@
+schema_version: "1.0.0"
+description: "Fiziksel kalibrasyonlu mimari ve iç mimari PBR malzeme kütüphanesi (CoronaPhysicalMtl kaynaklı, Cycles'a otomatik dönüştürülebilir)."
+materials:
+  - material_id: "travertine_honed"
+    category: "stone"
+    description: "Mat honlanmış açık krem doğal traverten taşı."
+    corona:
+      name: "MAT_Travertine_Honed"
+      base_color: [0.76, 0.71, 0.62]
+      base_level: 0.92
+      metalness: 0.0
+      roughness: 0.48
+      ior: 1.54
+      anisotropy: 0.0
+      clearcoat_amount: 0.05
+      clearcoat_roughness: 0.25
+      clearcoat_ior: 1.5
+      sheen_amount: 0.0
+      sheen_roughness: 0.5
+      refraction_amount: 0.0
+      thin_shell: false
+      sss_fraction: 0.02
+      sss_radius_mm: 4.0
+      opacity: 1.0
+      bump_strength: 0.28
+      displacement_mm: 3.0
+      emission_level: 0.0
+      emission_kelvin: null
+      emission_color: [0.0, 0.0, 0.0]
+
+  - material_id: "warm_oak_parquet"
+    category: "wood"
+    description: "Doğal mat yağlı sıcak meşe parke / lambri."
+    corona:
+      name: "MAT_Warm_Oak_Parquet"
+      base_color: [0.46, 0.31, 0.19]
+      base_level: 0.95
+      metalness: 0.0
+      roughness: 0.38
+      ior: 1.52
+      anisotropy: 0.15
+      clearcoat_amount: 0.18
+      clearcoat_roughness: 0.22
+      clearcoat_ior: 1.49
+      sheen_amount: 0.0
+      sheen_roughness: 0.5
+      refraction_amount: 0.0
+      thin_shell: false
+      sss_fraction: 0.0
+      sss_radius_mm: 0.0
+      opacity: 1.0
+      bump_strength: 0.22
+      displacement_mm: 1.0
+      emission_level: 0.0
+      emission_kelvin: null
+      emission_color: [0.0, 0.0, 0.0]
+
+  - material_id: "architectural_concrete"
+    category: "concrete"
+    description: "Brüt mimari kalıp betonu (sıcak gri ton)."
+    corona:
+      name: "MAT_Architectural_Concrete"
+      base_color: [0.54, 0.53, 0.50]
+      base_level: 0.90
+      metalness: 0.0
+      roughness: 0.62
+      ior: 1.50
+      anisotropy: 0.0
+      clearcoat_amount: 0.0
+      clearcoat_roughness: 0.3
+      clearcoat_ior: 1.5
+      sheen_amount: 0.0
+      sheen_roughness: 0.5
+      refraction_amount: 0.0
+      thin_shell: false
+      sss_fraction: 0.0
+      sss_radius_mm: 0.0
+      opacity: 1.0
+      bump_strength: 0.35
+      displacement_mm: 4.0
+      emission_level: 0.0
+      emission_kelvin: null
+      emission_color: [0.0, 0.0, 0.0]
+
+  - material_id: "low_iron_glass"
+    category: "glass"
+    description: "Ekstra berrak düşük demirli mimari cephe camı (thin-shell optimize)."
+    corona:
+      name: "MAT_LowIron_ArchGlass"
+      base_color: [0.95, 0.98, 0.97]
+      base_level: 1.0
+      metalness: 0.0
+      roughness: 0.02
+      ior: 1.52
+      anisotropy: 0.0
+      clearcoat_amount: 0.0
+      clearcoat_roughness: 0.05
+      clearcoat_ior: 1.52
+      sheen_amount: 0.0
+      sheen_roughness: 0.5
+      refraction_amount: 0.96
+      thin_shell: true
+      sss_fraction: 0.0
+      sss_radius_mm: 0.0
+      opacity: 1.0
+      bump_strength: 0.0
+      displacement_mm: 0.0
+      emission_level: 0.0
+      emission_kelvin: null
+      emission_color: [0.0, 0.0, 0.0]
+
+  - material_id: "brushed_brass"
+    category: "metal"
+    description: "Fırçalanmış saten pirinç mimari donanım ve profil."
+    corona:
+      name: "MAT_Brushed_Brass"
+      base_color: [0.78, 0.62, 0.34]
+      base_level: 1.0
+      metalness: 1.0
+      roughness: 0.26
+      ior: 1.52
+      anisotropy: 0.45
+      clearcoat_amount: 0.0
+      clearcoat_roughness: 0.1
+      clearcoat_ior: 1.5
+      sheen_amount: 0.0
+      sheen_roughness: 0.5
+      refraction_amount: 0.0
+      thin_shell: false
+      sss_fraction: 0.0
+      sss_radius_mm: 0.0
+      opacity: 1.0
+      bump_strength: 0.12
+      displacement_mm: 0.0
+      emission_level: 0.0
+      emission_kelvin: null
+      emission_color: [0.0, 0.0, 0.0]
+
+  - material_id: "boucle_fabric_ivory"
+    category: "fabric"
+    description: "Kırık beyaz dokulu buklet döşemelik kumaş."
+    corona:
+      name: "MAT_Boucle_Ivory"
+      base_color: [0.80, 0.77, 0.71]
+      base_level: 0.90
+      metalness: 0.0
+      roughness: 0.85
+      ior: 1.48
+      anisotropy: 0.0
+      clearcoat_amount: 0.0
+      clearcoat_roughness: 0.5
+      clearcoat_ior: 1.5
+      sheen_amount: 0.65
+      sheen_roughness: 0.55
+      refraction_amount: 0.0
+      thin_shell: false
+      sss_fraction: 0.0
+      sss_radius_mm: 0.0
+      opacity: 1.0
+      bump_strength: 0.40
+      displacement_mm: 2.0
+      emission_level: 0.0
+      emission_kelvin: null
+      emission_color: [0.0, 0.0, 0.0]

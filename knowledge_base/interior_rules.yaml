@@ -1,0 +1,81 @@
+schema_version: "1.0.0"
+domain: "interior_architecture"
+description: "İç mimarlık ergonomi, tavan oranı, gün ışığı, aydınlatma, akustik ve depolama kuralları (Neufert & EN 12464-1)."
+rules:
+  - rule_id: "INT-001"
+    discipline: "interior"
+    title: "Mahal net tavan yüksekliği konfor sınırının altında"
+    severity: "high"
+    metric: "ceiling_height_m"
+    operator: ">="
+    threshold: 2.60
+    unit: "m"
+    description: "Yaşam veya çalışma mahalinde net tavan yüksekliği 2.60 m altında; basıklık hissi ve hava hacmi kaybı yaratır."
+    recommendation: "Asma tavanı yalnızca tesisat bantlarında lokal düşürün, ana mahalde en az 2.70-3.00 m net kot koruyun."
+    standard_ref: "Planlı Alanlar İmar Yönetmeliği / Neufert"
+    applicable_typologies: []
+
+  - rule_id: "INT-002"
+    discipline: "interior"
+    title: "İç mekân dolaşım açıklığı ergonomik sınırın altında"
+    severity: "high"
+    metric: "circulation_clearance_m"
+    operator: ">="
+    threshold: 0.90
+    unit: "m"
+    description: "Mobilyalar arası geçiş genişliği 90 cm altında; günlük dolaşım ve erişim engelleniyor."
+    recommendation: "Ana geçiş akslarında 105-120 cm, ikincil mobilya aralarında en az 90 cm net açıklık sağlayın."
+    standard_ref: "Neufert Antropometri"
+    applicable_typologies: []
+
+  - rule_id: "INT-003"
+    discipline: "interior"
+    title: "İç mekân gün ışığı faktörü (DF) yetersiz"
+    severity: "medium"
+    metric: "daylight_factor_pct"
+    operator: ">="
+    threshold: 1.80
+    unit: "%"
+    description: "Mahal gün ışığı faktörü %1.8'in altında; gündüz yapay aydınlatma bağımlılığı artar."
+    recommendation: "Açık tonlu mat yüzeyler (LRV > 70), cam bölme veya ışık rafı ile gün ışığı erişimini artırın."
+    standard_ref: "EN 17037"
+    applicable_typologies: []
+
+  - rule_id: "INT-004"
+    discipline: "interior"
+    title: "Akustik çınlama süresi (RT60) yüksek"
+    severity: "medium"
+    metric: "acoustic_rt60_s"
+    operator: "<="
+    threshold: 0.70
+    unit: "s"
+    description: "Sert yüzey yoğunluğu nedeniyle yankı süresi 0.70 sn üzerinde; konuşma anlaşılırlığı düşüyor."
+    recommendation: "Akustik ahşap çıtalı keçe panel, dokulu perde, halı veya mikro-perfore tavan ile RT60'ı 0.50-0.65 sn bandına çekin."
+    standard_ref: "TS EN ISO 3382"
+    applicable_typologies: []
+
+  - rule_id: "INT-005"
+    discipline: "interior"
+    title: "Aydınlık düzeyi (lux) görev standardının altında"
+    severity: "low"
+    metric: "illuminance_lux"
+    operator: ">="
+    threshold: 150.0
+    unit: "lux"
+    description: "Mahal ortalama aydınlık düzeyi 150 lux altında; görsel konfor ve okuma ergonomisi zayıf."
+    recommendation: "CRI >= 90 LED armatürlerle genel aydınlatmayı 200-300 lux, çalışma yüzeylerini 500 lux düzeyine çıkarın."
+    standard_ref: "EN 12464-1"
+    applicable_typologies: []
+
+  - rule_id: "INT-006"
+    discipline: "interior"
+    title: "Depolama hacmi oranı yetersiz"
+    severity: "low"
+    metric: "storage_ratio_pct"
+    operator: ">="
+    threshold: 7.0
+    unit: "%"
+    description: "Mahal alanına oranla gömme depolama oranı %7'nin altında; kullanım dağınıklığı riski oluşturur."
+    recommendation: "Niş ve duvar kalınlıklarını tam boy gömme dolap sistemlerine dönüştürerek depolamayı %8-%12 bandına çıkarın."
+    standard_ref: "Konut Ergonomisi"
+    applicable_typologies: []

@@ -1,0 +1,94 @@
+schema_version: "1.0.0"
+domain: "construction_and_buildability"
+description: "Uygulama projesi, su yalıtımı, ısı köprüsü, paspayı, drenaj ve şantiye hazırlık denetim kuralları."
+rules:
+  - rule_id: "CON-001"
+    discipline: "construction"
+    title: "Su yalıtımı sürekliliği sağlanmamış"
+    severity: "critical"
+    metric: "waterproofing_continuous"
+    operator: "=="
+    threshold: true
+    unit: ""
+    description: "Temel, perde, teras ve ıslak hacim su yalıtım zarfında süreksizlik riski tespit edildi."
+    recommendation: "Temel bohçalaması, soğuk derz su tutucu bantlar ve teras parapet dönüşlerini kesintisiz sistem detayına bağlayın."
+    standard_ref: "Binalarda Su Yalıtımı Yönetmeliği"
+    applicable_typologies: []
+
+  - rule_id: "CON-002"
+    discipline: "construction"
+    title: "Islak hacim membran katman sayısı yetersiz"
+    severity: "high"
+    metric: "wet_zone_membrane_layers"
+    operator: ">="
+    threshold: 2.0
+    unit: "kat"
+    description: "Islak hacim veya teras su yalıtımında çift katmanlı güvenlik sağlanmıyor."
+    recommendation: "Çift bileşenli elastik çimento esaslı sürme yalıtımı köşe pah bandıyla en az 2 kat uygulayın."
+    standard_ref: "TS EN 14891"
+    applicable_typologies: []
+
+  - rule_id: "CON-003"
+    discipline: "construction"
+    title: "Teras/çatı drenaj eğimi yetersiz"
+    severity: "high"
+    metric: "drainage_slope_pct"
+    operator: ">="
+    threshold: 1.5
+    unit: "%"
+    description: "Eğim betonu %1.5 altında; su göllenmesi ve donma-çözülme hasarı riski yüksek."
+    recommendation: "Tüm açık teras ve çatılarda süzgeç yönüne minimum %1.5-%2.0 kesintisiz eğim şapı verin."
+    standard_ref: "DIN 18531"
+    applicable_typologies: []
+
+  - rule_id: "CON-004"
+    discipline: "construction"
+    title: "Uygulama detay paftası tamlık oranı düşük"
+    severity: "high"
+    metric: "detail_completeness_pct"
+    operator: ">="
+    threshold: 80.0
+    unit: "%"
+    description: "1/20 sistem kesitleri ve 1/5 nokta detayları şantiye imalatı için henüz yeterli olgunlukta değil."
+    recommendation: "Cephe-döşeme birleşimi, doğrama denizlik-lento, çatı parapet ve ıslak hacim 1/5 detaylarını ihale öncesi tamamlayın."
+    standard_ref: "Uygulama Projesi Standardı"
+    applicable_typologies: []
+
+  - rule_id: "CON-005"
+    discipline: "construction"
+    title: "Isı köprüsü kırıcı detayları eksik"
+    severity: "medium"
+    metric: "thermal_bridge_detailed"
+    operator: "=="
+    threshold: true
+    unit: ""
+    description: "Balkon konsolu, parapet ve kolon-cephe birleşimlerinde ısı köprüsü çözülmemiş."
+    recommendation: "Konsol birleşimlerinde izokorb/ısı kırıcı veya tam sarma yalıtım detayı uygulayın."
+    standard_ref: "TS 825 / ISO 10211"
+    applicable_typologies: []
+
+  - rule_id: "CON-006"
+    discipline: "construction"
+    title: "Betonarme paspayı dayanıklılık sınırının altında"
+    severity: "high"
+    metric: "concrete_cover_mm"
+    operator: ">="
+    threshold: 30.0
+    unit: "mm"
+    description: "Donatı paspayı 30 mm altında; korozyon ve yangın dayanımı zafiyeti oluşturur."
+    recommendation: "Dış ortam ve temel elemanlarında TS 500 uyarınca 35-50 mm paspayı ve sertifikalı paspayı takozu şart koşun."
+    standard_ref: "TS 500 / Eurocode 2"
+    applicable_typologies: []
+
+  - rule_id: "CON-007"
+    discipline: "construction"
+    title: "Şantiye lojistiği ve mobilizasyon planlanmamış"
+    severity: "medium"
+    metric: "site_logistics_planned"
+    operator: "=="
+    threshold: true
+    unit: ""
+    description: "Vinç erişimi, malzeme stok alanı ve İSG sirkülasyon planı tanımlanmamış."
+    recommendation: "İmalat öncesi şantiye vaziyet, stok, araç giriş ve iş güvenliği planını onaylatın."
+    standard_ref: "6331 İSG"
+    applicable_typologies: []

@@ -1,0 +1,155 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "architect-master"
+version = "1.0.0"
+description = "Production-ready multi-director architectural analysis, review, scoring, Corona/Cycles visualization strategy, and CI Quality Gate engine."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Architect-Master Engineering Team" },
+]
+keywords = [
+    "architecture",
+    "interior-architecture",
+    "construction-review",
+    "corona-renderer",
+    "blender-cycles",
+    "ifc",
+    "dxf",
+    "quality-gate",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic>=2.7.0,<3.0.0",
+    "PyYAML>=6.0.1,<7.0.0",
+    "jsonschema>=4.22.0,<5.0.0",
+]
+
+[project.optional-dependencies]
+parsers = [
+    "pypdf>=5.0.0",
+    "Pillow>=10.4.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+    "types-PyYAML>=6.0.12.20240808",
+    "types-jsonschema>=4.22.0.20240610",
+    "bandit>=1.7.9",
+]
+
+[project.scripts]
+architect-master = "architect_master.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/architect_master"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "A",    # flake8-builtins
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "PTH",  # flake8-use-pathlib
+    "S",    # flake8-bandit
+    "RUF",  # ruff-specific rules
+    "PT",   # flake8-pytest-style
+    "TC",   # flake8-type-checking
+]
+ignore = [
+    "RUF001", # allow Turkish/unicode architectural symbols in user-facing Turkish reports
+    "RUF002", # allow Turkish/unicode symbols in docstrings
+    "RUF003", # allow Turkish/unicode symbols in comments
+    "S314",   # we wrap ElementTree with strict DTD/ENTITY rejection in validation.security
+]
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = ["pydantic.BaseModel"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/architect_master/directors/presentation.py" = [
+    "E501",  # self-contained HTML/CSS presentation board template
+]
+"src/architect_master/recipes/render_recipes.py" = [
+    "E501",  # generated Blender bpy script template lines
+]
+"tests/**/*.py" = [
+    "E501",  # inline Cobertura/JUnit XML test fixtures
+    "S101",  # assert allowed in pytest
+    "S105",  # test fixtures
+    "S106",  # test fixtures
+    "S108",  # temp paths in tests
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_any_generics = true
+disallow_untyped_defs = true
+no_implicit_reexport = true
+mypy_path = "src"
+packages = ["architect_master"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "-ra",
+]
+markers = [
+    "unit: fast isolated unit tests",
+    "integration: end-to-end pipeline and file ingestion tests",
+    "ci_tools: coverage merge, junit merge, and quality gate tests",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src/architect_master"]
+omit = [
+    "*/__init__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+precision = 2
+fail_under = 85.0
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+    "@overload",
+]

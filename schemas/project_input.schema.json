@@ -1,0 +1,561 @@
+{
+  "$defs": {
+    "BuildingTypology": {
+      "description": "Supported architectural building typologies.",
+      "enum": [
+        "residential",
+        "villa",
+        "hospitality",
+        "commercial",
+        "cultural",
+        "mixed_use"
+      ],
+      "title": "BuildingTypology",
+      "type": "string"
+    },
+    "ConstructionSpec": {
+      "additionalProperties": false,
+      "description": "Construction detailing, joints, buildability, and site execution parameters.",
+      "properties": {
+        "building_max_length_m": {
+          "default": 28.0,
+          "exclusiveMinimum": 2.0,
+          "maximum": 500.0,
+          "title": "Building Max Length M",
+          "type": "number"
+        },
+        "detail_completeness_pct": {
+          "default": 85.0,
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Detail Completeness Pct",
+          "type": "number"
+        },
+        "drainage_slope_pct": {
+          "default": 1.5,
+          "maximum": 15.0,
+          "minimum": 0.0,
+          "title": "Drainage Slope Pct",
+          "type": "number"
+        },
+        "expansion_joint_spacing_m": {
+          "default": 30.0,
+          "exclusiveMinimum": 5.0,
+          "maximum": 150.0,
+          "title": "Expansion Joint Spacing M",
+          "type": "number"
+        },
+        "material_lead_time_risk": {
+          "default": "low",
+          "pattern": "^(low|medium|high)$",
+          "title": "Material Lead Time Risk",
+          "type": "string"
+        },
+        "prefabrication_ratio_pct": {
+          "default": 20.0,
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Prefabrication Ratio Pct",
+          "type": "number"
+        },
+        "site_logistics_planned": {
+          "default": true,
+          "title": "Site Logistics Planned",
+          "type": "boolean"
+        },
+        "wet_zone_membrane_layers": {
+          "default": 2,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Wet Zone Membrane Layers",
+          "type": "integer"
+        }
+      },
+      "title": "ConstructionSpec",
+      "type": "object"
+    },
+    "EnvelopeSpec": {
+      "additionalProperties": false,
+      "description": "Building thermal envelope, glazing, and waterproofing parameters.",
+      "properties": {
+        "glazing_u_value": {
+          "exclusiveMinimum": 0.3,
+          "maximum": 6.0,
+          "title": "Glazing U Value",
+          "type": "number"
+        },
+        "roof_u_value": {
+          "exclusiveMinimum": 0.05,
+          "maximum": 5.0,
+          "title": "Roof U Value",
+          "type": "number"
+        },
+        "shading_factor": {
+          "default": 0.6,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Shading Factor",
+          "type": "number"
+        },
+        "thermal_bridge_detailed": {
+          "default": true,
+          "title": "Thermal Bridge Detailed",
+          "type": "boolean"
+        },
+        "wall_u_value": {
+          "exclusiveMinimum": 0.05,
+          "maximum": 5.0,
+          "title": "Wall U Value",
+          "type": "number"
+        },
+        "waterproofing_continuous": {
+          "default": true,
+          "title": "Waterproofing Continuous",
+          "type": "boolean"
+        },
+        "window_to_wall_ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Window To Wall Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "wall_u_value",
+        "roof_u_value",
+        "glazing_u_value",
+        "window_to_wall_ratio"
+      ],
+      "title": "EnvelopeSpec",
+      "type": "object"
+    },
+    "LightingMood": {
+      "description": "Architectural lighting mood presets.",
+      "enum": [
+        "interior_daylight",
+        "interior_dusk",
+        "exterior_golden_hour",
+        "exterior_blue_hour",
+        "aerial_masterplan",
+        "clay_concept",
+        "technical_section"
+      ],
+      "title": "LightingMood",
+      "type": "string"
+    },
+    "MEPSpec": {
+      "additionalProperties": false,
+      "description": "Mechanical, electrical, and plumbing coordination metrics.",
+      "properties": {
+        "ceiling_plenum_mm": {
+          "default": 350.0,
+          "maximum": 3000.0,
+          "minimum": 0.0,
+          "title": "Ceiling Plenum Mm",
+          "type": "number"
+        },
+        "clash_count": {
+          "default": 0,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Clash Count",
+          "type": "integer"
+        },
+        "hvac_system": {
+          "default": "VRF + HRV",
+          "maxLength": 120,
+          "minLength": 2,
+          "title": "Hvac System",
+          "type": "string"
+        },
+        "shaft_coordination_verified": {
+          "default": true,
+          "title": "Shaft Coordination Verified",
+          "type": "boolean"
+        },
+        "wet_areas_stacked": {
+          "default": true,
+          "title": "Wet Areas Stacked",
+          "type": "boolean"
+        }
+      },
+      "title": "MEPSpec",
+      "type": "object"
+    },
+    "RenderEngine": {
+      "description": "Supported physically-based architectural rendering engines.",
+      "enum": [
+        "corona",
+        "cycles"
+      ],
+      "title": "RenderEngine",
+      "type": "string"
+    },
+    "RoomSpec": {
+      "additionalProperties": false,
+      "description": "Single interior space specification for architectural and interior analysis.",
+      "properties": {
+        "acoustic_rt60_s": {
+          "default": 0.6,
+          "exclusiveMinimum": 0.05,
+          "maximum": 10.0,
+          "title": "Acoustic Rt60 S",
+          "type": "number"
+        },
+        "area_sqm": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 50000.0,
+          "title": "Area Sqm",
+          "type": "number"
+        },
+        "ceiling_height_m": {
+          "maximum": 30.0,
+          "minimum": 2.0,
+          "title": "Ceiling Height M",
+          "type": "number"
+        },
+        "circulation_clearance_m": {
+          "default": 1.0,
+          "maximum": 20.0,
+          "minimum": 0.3,
+          "title": "Circulation Clearance M",
+          "type": "number"
+        },
+        "daylight_factor_pct": {
+          "default": 2.5,
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Daylight Factor Pct",
+          "type": "number"
+        },
+        "function": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Function",
+          "type": "string"
+        },
+        "has_natural_ventilation": {
+          "default": true,
+          "title": "Has Natural Ventilation",
+          "type": "boolean"
+        },
+        "illuminance_lux": {
+          "default": 250.0,
+          "maximum": 10000.0,
+          "minimum": 0.0,
+          "title": "Illuminance Lux",
+          "type": "number"
+        },
+        "lighting_layers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lighting Layers",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "primary_materials": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Primary Materials",
+          "type": "array"
+        },
+        "storage_ratio_pct": {
+          "default": 8.0,
+          "maximum": 60.0,
+          "minimum": 0.0,
+          "title": "Storage Ratio Pct",
+          "type": "number"
+        },
+        "window_area_sqm": {
+          "default": 0.0,
+          "maximum": 10000.0,
+          "minimum": 0.0,
+          "title": "Window Area Sqm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "function",
+        "area_sqm",
+        "ceiling_height_m"
+      ],
+      "title": "RoomSpec",
+      "type": "object"
+    },
+    "SafetyAndAccessSpec": {
+      "additionalProperties": false,
+      "description": "Life safety, fire egress, and universal accessibility metrics.",
+      "properties": {
+        "corridor_clear_width_m": {
+          "default": 1.25,
+          "exclusiveMinimum": 0.4,
+          "maximum": 20.0,
+          "title": "Corridor Clear Width M",
+          "type": "number"
+        },
+        "door_clear_width_m": {
+          "default": 0.9,
+          "exclusiveMinimum": 0.5,
+          "maximum": 5.0,
+          "title": "Door Clear Width M",
+          "type": "number"
+        },
+        "fire_stopping_detailed": {
+          "default": true,
+          "title": "Fire Stopping Detailed",
+          "type": "boolean"
+        },
+        "max_egress_distance_m": {
+          "default": 22.0,
+          "exclusiveMinimum": 0.0,
+          "maximum": 200.0,
+          "title": "Max Egress Distance M",
+          "type": "number"
+        },
+        "ramp_slope_pct": {
+          "default": 6.0,
+          "maximum": 30.0,
+          "minimum": 0.0,
+          "title": "Ramp Slope Pct",
+          "type": "number"
+        },
+        "stair_clear_width_m": {
+          "default": 1.2,
+          "exclusiveMinimum": 0.5,
+          "maximum": 10.0,
+          "title": "Stair Clear Width M",
+          "type": "number"
+        },
+        "wheelchair_turning_diameter_m": {
+          "default": 1.5,
+          "maximum": 5.0,
+          "minimum": 0.8,
+          "title": "Wheelchair Turning Diameter M",
+          "type": "number"
+        }
+      },
+      "title": "SafetyAndAccessSpec",
+      "type": "object"
+    },
+    "StructuralSpec": {
+      "additionalProperties": false,
+      "description": "Structural grid, spans, and framing specification.",
+      "properties": {
+        "concrete_cover_mm": {
+          "default": 35.0,
+          "maximum": 120.0,
+          "minimum": 10.0,
+          "title": "Concrete Cover Mm",
+          "type": "number"
+        },
+        "grid_regularity_score": {
+          "default": 0.85,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Grid Regularity Score",
+          "type": "number"
+        },
+        "max_span_m": {
+          "exclusiveMinimum": 0.5,
+          "maximum": 120.0,
+          "title": "Max Span M",
+          "type": "number"
+        },
+        "seismic_zone_compliant": {
+          "default": true,
+          "title": "Seismic Zone Compliant",
+          "type": "boolean"
+        },
+        "slab_thickness_mm": {
+          "default": 200.0,
+          "maximum": 1500.0,
+          "minimum": 80.0,
+          "title": "Slab Thickness Mm",
+          "type": "number"
+        },
+        "system": {
+          "maxLength": 120,
+          "minLength": 2,
+          "title": "System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "max_span_m"
+      ],
+      "title": "StructuralSpec",
+      "type": "object"
+    },
+    "VisualizationPreferences": {
+      "additionalProperties": false,
+      "description": "Visualization and presentation target preferences.",
+      "properties": {
+        "language": {
+          "default": "tr",
+          "pattern": "^(tr|en)$",
+          "title": "Language",
+          "type": "string"
+        },
+        "materials_in_scene": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Materials In Scene",
+          "type": "array"
+        },
+        "primary_engine": {
+          "$ref": "#/$defs/RenderEngine",
+          "default": "corona"
+        },
+        "resolution_preset": {
+          "default": "client",
+          "pattern": "^(preview|client|print_4k)$",
+          "title": "Resolution Preset",
+          "type": "string"
+        },
+        "secondary_engine": {
+          "$ref": "#/$defs/RenderEngine",
+          "default": "cycles"
+        },
+        "target_moods": {
+          "items": {
+            "$ref": "#/$defs/LightingMood"
+          },
+          "title": "Target Moods",
+          "type": "array"
+        }
+      },
+      "title": "VisualizationPreferences",
+      "type": "object"
+    }
+  },
+  "$id": "https://architect-master.local/schemas/project_input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Canonical input specification for Architect-Master analysis.",
+  "properties": {
+    "asset_paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Asset Paths",
+      "type": "array"
+    },
+    "climate_zone": {
+      "default": "temperate_mediterranean",
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Climate Zone",
+      "type": "string"
+    },
+    "construction": {
+      "$ref": "#/$defs/ConstructionSpec"
+    },
+    "design_notes": {
+      "default": "",
+      "maxLength": 4000,
+      "title": "Design Notes",
+      "type": "string"
+    },
+    "envelope": {
+      "$ref": "#/$defs/EnvelopeSpec"
+    },
+    "floor_to_floor_height_m": {
+      "maximum": 15.0,
+      "minimum": 2.4,
+      "title": "Floor To Floor Height M",
+      "type": "number"
+    },
+    "floors": {
+      "maximum": 200,
+      "minimum": 1,
+      "title": "Floors",
+      "type": "integer"
+    },
+    "gross_area_sqm": {
+      "exclusiveMinimum": 10.0,
+      "maximum": 1000000.0,
+      "title": "Gross Area Sqm",
+      "type": "number"
+    },
+    "location": {
+      "maxLength": 160,
+      "minLength": 2,
+      "title": "Location",
+      "type": "string"
+    },
+    "mep": {
+      "$ref": "#/$defs/MEPSpec"
+    },
+    "name": {
+      "maxLength": 160,
+      "minLength": 2,
+      "title": "Name",
+      "type": "string"
+    },
+    "net_area_sqm": {
+      "exclusiveMinimum": 5.0,
+      "maximum": 1000000.0,
+      "title": "Net Area Sqm",
+      "type": "number"
+    },
+    "orientation_deg": {
+      "default": 180.0,
+      "exclusiveMaximum": 360.0,
+      "minimum": 0.0,
+      "title": "Orientation Deg",
+      "type": "number"
+    },
+    "project_id": {
+      "maxLength": 80,
+      "minLength": 2,
+      "pattern": "^[a-zA-Z0-9_-]+$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "rooms": {
+      "items": {
+        "$ref": "#/$defs/RoomSpec"
+      },
+      "minItems": 1,
+      "title": "Rooms",
+      "type": "array"
+    },
+    "safety": {
+      "$ref": "#/$defs/SafetyAndAccessSpec"
+    },
+    "structure": {
+      "$ref": "#/$defs/StructuralSpec"
+    },
+    "typology": {
+      "$ref": "#/$defs/BuildingTypology",
+      "default": "villa"
+    },
+    "visualization": {
+      "$ref": "#/$defs/VisualizationPreferences"
+    }
+  },
+  "required": [
+    "project_id",
+    "name",
+    "location",
+    "gross_area_sqm",
+    "net_area_sqm",
+    "floors",
+    "floor_to_floor_height_m",
+    "rooms",
+    "structure",
+    "envelope"
+  ],
+  "title": "ProjectInput",
+  "type": "object"
+}

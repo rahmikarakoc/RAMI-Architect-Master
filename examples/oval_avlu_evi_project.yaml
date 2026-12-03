@@ -1,0 +1,120 @@
+project_id: "oval_avlu_evi_v1"
+name: "Oval Avlu Evi — Akdeniz Avlulu Villa"
+location: "Bodrum, Muğla, Türkiye"
+climate_zone: "mediterranean_warm"
+typology: "villa"
+gross_area_sqm: 420.0
+net_area_sqm: 342.0
+floors: 2
+floor_to_floor_height_m: 3.60
+orientation_deg: 175.0
+rooms:
+  - name: "Ana Salon & Avlu Galerisi"
+    function: "living"
+    area_sqm: 82.0
+    ceiling_height_m: 3.25
+    window_area_sqm: 28.0
+    circulation_clearance_m: 1.35
+    daylight_factor_pct: 3.8
+    acoustic_rt60_s: 0.62
+    illuminance_lux: 280.0
+    has_natural_ventilation: true
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["travertine_honed", "warm_oak_parquet", "boucle_fabric_ivory"]
+    storage_ratio_pct: 9.0
+  - name: "Mutfak & Yemek Alanı"
+    function: "kitchen_dining"
+    area_sqm: 48.0
+    ceiling_height_m: 3.05
+    window_area_sqm: 14.0
+    circulation_clearance_m: 1.20
+    daylight_factor_pct: 3.2
+    acoustic_rt60_s: 0.58
+    illuminance_lux: 420.0
+    has_natural_ventilation: true
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["travertine_honed", "warm_oak_parquet", "brushed_brass"]
+    storage_ratio_pct: 14.0
+  - name: "Ebeveyn Süiti"
+    function: "bedroom"
+    area_sqm: 44.0
+    ceiling_height_m: 3.00
+    window_area_sqm: 12.0
+    circulation_clearance_m: 1.05
+    daylight_factor_pct: 2.7
+    acoustic_rt60_s: 0.48
+    illuminance_lux: 220.0
+    has_natural_ventilation: true
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["warm_oak_parquet", "boucle_fabric_ivory"]
+    storage_ratio_pct: 12.0
+  - name: "Misafir Süiti & Çalışma"
+    function: "bedroom_study"
+    area_sqm: 34.0
+    ceiling_height_m: 2.95
+    window_area_sqm: 8.5
+    circulation_clearance_m: 1.00
+    daylight_factor_pct: 2.5
+    acoustic_rt60_s: 0.52
+    illuminance_lux: 360.0
+    has_natural_ventilation: true
+    lighting_layers: ["ambient", "task"]
+    primary_materials: ["warm_oak_parquet", "architectural_concrete"]
+    storage_ratio_pct: 10.0
+structure:
+  system: "Betonarme çerçeve + perdeli sistem"
+  max_span_m: 7.4
+  grid_regularity_score: 0.90
+  seismic_zone_compliant: true
+  slab_thickness_mm: 240.0
+  concrete_cover_mm: 40.0
+envelope:
+  wall_u_value: 0.27
+  roof_u_value: 0.20
+  glazing_u_value: 1.25
+  window_to_wall_ratio: 0.36
+  shading_factor: 0.72
+  thermal_bridge_detailed: true
+  waterproofing_continuous: true
+mep:
+  ceiling_plenum_mm: 320.0
+  wet_areas_stacked: true
+  shaft_coordination_verified: true
+  hvac_system: "VRF + Isı Geri Kazanımlı Havalandırma + Yerden Isıtma"
+  clash_count: 0
+safety:
+  max_egress_distance_m: 18.5
+  corridor_clear_width_m: 1.35
+  stair_clear_width_m: 1.25
+  door_clear_width_m: 0.95
+  ramp_slope_pct: 6.0
+  wheelchair_turning_diameter_m: 1.55
+  fire_stopping_detailed: true
+construction:
+  expansion_joint_spacing_m: 32.0
+  building_max_length_m: 27.5
+  detail_completeness_pct: 90.0
+  wet_zone_membrane_layers: 2
+  drainage_slope_pct: 2.0
+  prefabrication_ratio_pct: 25.0
+  site_logistics_planned: true
+  material_lead_time_risk: "low"
+visualization:
+  primary_engine: "corona"
+  secondary_engine: "cycles"
+  target_moods:
+    - "exterior_golden_hour"
+    - "interior_daylight"
+    - "exterior_blue_hour"
+    - "aerial_masterplan"
+  resolution_preset: "client"
+  language: "tr"
+  materials_in_scene:
+    - "travertine_honed"
+    - "warm_oak_parquet"
+    - "architectural_concrete"
+    - "low_iron_glass"
+    - "brushed_brass"
+    - "boucle_fabric_ivory"
+asset_paths: []
+design_notes: "Merkezi eliptik iç avlu etrafında kurgulanan pasif soğutmalı Akdeniz villası."

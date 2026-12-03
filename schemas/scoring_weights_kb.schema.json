@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "Severity": {
+      "description": "Severity level of an architectural, technical, or CI finding.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "$id": "https://architect-master.local/schemas/scoring_weights_kb.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "YAML Knowledge Base document defining scoring criterion weights.",
+  "properties": {
+    "architecture_weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "minProperties": 1,
+      "title": "Architecture Weights",
+      "type": "object"
+    },
+    "composite_weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "minProperties": 1,
+      "title": "Composite Weights",
+      "type": "object"
+    },
+    "interior_weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "minProperties": 1,
+      "title": "Interior Weights",
+      "type": "object"
+    },
+    "schema_version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity_penalties": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/Severity"
+      },
+      "title": "Severity Penalties",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "architecture_weights",
+    "interior_weights",
+    "composite_weights",
+    "severity_penalties"
+  ],
+  "title": "ScoringWeightsKB",
+  "type": "object"
+}

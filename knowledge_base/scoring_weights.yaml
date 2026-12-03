@@ -1,0 +1,29 @@
+schema_version: "1.0.0"
+architecture_weights:
+  spatial_efficiency: 0.16
+  daylight_orientation: 0.16
+  structural_rationality: 0.16
+  thermal_envelope: 0.16
+  life_safety_egress: 0.14
+  universal_accessibility: 0.10
+  buildability_detailing: 0.12
+interior_weights:
+  ergonomics_clearances: 0.20
+  spatial_proportion_ceiling: 0.14
+  daylight_glare_comfort: 0.16
+  lighting_layer_hierarchy: 0.16
+  acoustic_comfort: 0.14
+  material_tactile_harmony: 0.10
+  storage_functionality: 0.10
+composite_weights:
+  architecture: 0.30
+  interior: 0.25
+  technical: 0.20
+  construction: 0.15
+  visualization: 0.10
+severity_penalties:
+  critical: 12.0
+  high: 5.0
+  medium: 2.0
+  low: 0.5
+  info: 0.0

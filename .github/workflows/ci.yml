@@ -1,0 +1,163 @@
+name: Architect-Master CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-quality:
+    name: Lint, Typecheck, Schema & KB Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install package and dev tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Ruff lint check
+        run: ruff check src tests
+
+      - name: Ruff format check
+        run: ruff format --check src tests
+
+      - name: Mypy strict type check
+        run: mypy src tests
+
+      - name: Verify JSON Schemas in sync
+        run: architect-master generate-schemas --out-dir schemas --check
+
+      - name: Validate YAML Knowledge Base
+        run: architect-master validate-kb --kb-dir knowledge_base --schemas-dir schemas
+
+  test-shards:
+    name: Pytest (${{ matrix.os }} / py${{ matrix.python-version }} / ${{ matrix.shard }})
+    needs: static-quality
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+        shard: [unit, integration, ci_tools]
+        exclude:
+          - os: windows-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.13"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install package and dev dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run pytest shard (${{ matrix.shard }})
+        shell: bash
+        run: |
+          pytest -m "${{ matrix.shard }}" \
+            --cov=architect_master \
+            --cov-branch \
+            --cov-fail-under=0 \
+            --cov-report=xml:artifacts/coverage-${{ matrix.os }}-py${{ matrix.python-version }}-${{ matrix.shard }}.xml \
+            --junitxml=artifacts/junit-${{ matrix.os }}-py${{ matrix.python-version }}-${{ matrix.shard }}.xml
+
+      - name: Upload shard test & coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ matrix.os }}-py${{ matrix.python-version }}-${{ matrix.shard }}
+          path: artifacts/
+          retention-days: 14
+
+  merge-and-quality-gate:
+    name: Coverage Merge, JUnit Merge & Quality Gate
+    needs: test-shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Download all shard reports
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-reports
+          pattern: reports-*
+          merge-multiple: true
+
+      - name: Merge Cobertura coverage XML reports
+        run: |
+          architect-master merge-coverage downloaded-reports/coverage-*.xml \
+            --output merged/coverage-merged.xml
+
+      - name: Merge JUnit XML reports
+        run: |
+          architect-master merge-junit downloaded-reports/junit-*.xml \
+            --output merged/junit-merged.xml
+
+      - name: Run sample project audit
+        run: |
+          architect-master analyze examples/oval_avlu_evi_project.yaml \
+            --kb-dir knowledge_base \
+            --schemas-dir schemas \
+            --out-dir merged/sample_audit
+
+      - name: Evaluate Production Quality Gate
+        run: |
+          architect-master quality-gate \
+            --policy knowledge_base/quality_gate_policy.yaml \
+            --coverage merged/coverage-merged.xml \
+            --junit merged/junit-merged.xml \
+            --kb-dir knowledge_base \
+            --schemas-dir schemas \
+            --audit-report merged/sample_audit/oval_avlu_evi_v1_audit_report.json \
+            --summary-md "$GITHUB_STEP_SUMMARY" \
+            --report-json merged/quality-gate-verdict.json
+
+      - name: Upload merged reports & verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-gate-bundle
+          path: merged/
+          retention-days: 30

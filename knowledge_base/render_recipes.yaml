@@ -1,0 +1,447 @@
+schema_version: "1.0.0"
+description: "Chaos Corona ve Blender 4.x Cycles için kalibreli mimari görselleştirme reçeteleri."
+recipes:
+  - recipe_id: "corona_ext_golden_hour"
+    title: "Corona — Dış Cephe Altın Saat (Golden Hour)"
+    mood: "exterior_golden_hour"
+    engine: "corona"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 2.5
+    max_samples: 120
+    denoiser: "Corona High Quality"
+    gi_primary: "Path Tracing"
+    gi_secondary: "UHD Cache"
+    max_bounces: 12
+    tone_mapping:
+      engine: "corona"
+      color_transform: "ACES OT"
+      look: "ArchViz Warm Gold"
+      exposure_ev: -3.2
+      highlight_compression: 2.5
+      contrast: 1.8
+      white_balance_kelvin: 6200.0
+      saturation: 0.05
+    lights:
+      - name: "CoronaSun_Golden"
+        light_type: "sun"
+        engine: "corona"
+        intensity: 1.0
+        unit: "multiplier"
+        color_kelvin: 4400.0
+        color_rgb: [1.0, 0.78, 0.56]
+        size_x_m: 1.0
+        size_y_m: 1.0
+        spread_deg: 180.0
+        elevation_deg: 14.0
+        azimuth_deg: 245.0
+        is_portal: false
+        lightmix_group: "Sun"
+      - name: "CoronaSky_PRG"
+        light_type: "hdri"
+        engine: "corona"
+        intensity: 1.0
+        unit: "multiplier"
+        color_kelvin: 6800.0
+        color_rgb: [0.88, 0.94, 1.0]
+        size_x_m: 100.0
+        size_y_m: 100.0
+        spread_deg: 180.0
+        elevation_deg: 90.0
+        azimuth_deg: 0.0
+        is_portal: false
+        lightmix_group: "Sky"
+    camera:
+      name: "CAM_EXT_GoldenHour"
+      engine: "corona"
+      focal_length_mm: 28.0
+      sensor_width_mm: 36.0
+      f_stop: 8.0
+      shutter_speed_s: 0.004
+      iso: 100
+      ev_compensation: 0.0
+      vertical_tilt_correction: true
+      dof_enabled: false
+      focus_distance_m: 14.0
+      eye_height_m: 1.55
+    render_elements:
+      - "CShading_LightMix"
+      - "CShading_Albedo"
+      - "CMasking_WireColor"
+      - "CGeometry_ZDepth"
+      - "CShading_BloomGlare"
+    notes: "Alçak yan güneş ile traverten, ahşap ve cephe derinliğini öne çıkarır."
+
+  - recipe_id: "corona_int_daylight"
+    title: "Corona — İç Mekân Doğal Gün Işığı"
+    mood: "interior_daylight"
+    engine: "corona"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 2.0
+    max_samples: 180
+    denoiser: "Corona High Quality"
+    gi_primary: "Path Tracing"
+    gi_secondary: "UHD Cache"
+    max_bounces: 14
+    tone_mapping:
+      engine: "corona"
+      color_transform: "ACES OT"
+      look: "ArchViz Daylight Clean"
+      exposure_ev: 0.8
+      highlight_compression: 3.0
+      contrast: 1.4
+      white_balance_kelvin: 6000.0
+      saturation: 0.0
+    lights:
+      - name: "CoronaSun_Soft"
+        light_type: "sun"
+        engine: "corona"
+        intensity: 0.85
+        unit: "multiplier"
+        color_kelvin: 5200.0
+        color_rgb: [1.0, 0.93, 0.84]
+        size_x_m: 2.5
+        size_y_m: 2.5
+        spread_deg: 180.0
+        elevation_deg: 32.0
+        azimuth_deg: 155.0
+        is_portal: false
+        lightmix_group: "Sun"
+      - name: "Interior_Warm_Accent"
+        light_type: "area"
+        engine: "corona"
+        intensity: 1400.0
+        unit: "lumens"
+        color_kelvin: 2800.0
+        color_rgb: [1.0, 0.65, 0.35]
+        size_x_m: 1.2
+        size_y_m: 0.2
+        spread_deg: 110.0
+        elevation_deg: 0.0
+        azimuth_deg: 0.0
+        is_portal: false
+        lightmix_group: "Interior_Warm"
+    camera:
+      name: "CAM_INT_Daylight"
+      engine: "corona"
+      focal_length_mm: 24.0
+      sensor_width_mm: 36.0
+      f_stop: 5.6
+      shutter_speed_s: 0.016
+      iso: 200
+      ev_compensation: 0.2
+      vertical_tilt_correction: true
+      dof_enabled: false
+      focus_distance_m: 4.5
+      eye_height_m: 1.35
+    render_elements:
+      - "CShading_LightMix"
+      - "CShading_Albedo"
+      - "CTexmap_AO"
+      - "CGeometry_ZDepth"
+    notes: "Yüksek dinamik aralıkta pencere patlamasını önlemek için Highlight Compression 3.0 uygulanır."
+
+  - recipe_id: "corona_ext_blue_hour"
+    title: "Corona — Dış Cephe Alacakaranlık (Blue Hour)"
+    mood: "exterior_blue_hour"
+    engine: "corona"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 2.5
+    max_samples: 160
+    denoiser: "Corona High Quality"
+    gi_primary: "Path Tracing"
+    gi_secondary: "UHD Cache"
+    max_bounces: 12
+    tone_mapping:
+      engine: "corona"
+      color_transform: "ACES OT"
+      look: "Twilight Contrast"
+      exposure_ev: 1.5
+      highlight_compression: 2.8
+      contrast: 2.2
+      white_balance_kelvin: 5600.0
+      saturation: 0.08
+    lights:
+      - name: "HDRI_BlueHour"
+        light_type: "hdri"
+        engine: "corona"
+        intensity: 0.45
+        unit: "multiplier"
+        color_kelvin: 9200.0
+        color_rgb: [0.68, 0.80, 1.0]
+        size_x_m: 100.0
+        size_y_m: 100.0
+        spread_deg: 180.0
+        elevation_deg: 90.0
+        azimuth_deg: 0.0
+        is_portal: false
+        lightmix_group: "Sky"
+      - name: "Interior_Glow_2700K"
+        light_type: "area"
+        engine: "corona"
+        intensity: 3200.0
+        unit: "lumens"
+        color_kelvin: 2700.0
+        color_rgb: [1.0, 0.62, 0.30]
+        size_x_m: 2.0
+        size_y_m: 2.0
+        spread_deg: 130.0
+        elevation_deg: 0.0
+        azimuth_deg: 0.0
+        is_portal: false
+        lightmix_group: "Interior_Warm"
+    camera:
+      name: "CAM_EXT_BlueHour"
+      engine: "corona"
+      focal_length_mm: 32.0
+      sensor_width_mm: 36.0
+      f_stop: 5.6
+      shutter_speed_s: 0.05
+      iso: 200
+      ev_compensation: 0.5
+      vertical_tilt_correction: true
+      dof_enabled: false
+      focus_distance_m: 12.0
+      eye_height_m: 1.55
+    render_elements:
+      - "CShading_LightMix"
+      - "CShading_BloomGlare"
+      - "CMasking_WireColor"
+    notes: "Sıcak iç mekân ışıkları ile kobalt mavi gökyüzü arasında yüksek sinematik kontrast."
+
+  - recipe_id: "cycles_ext_golden_hour"
+    title: "Cycles — Dış Cephe Altın Saat (AgX + Nishita)"
+    mood: "exterior_golden_hour"
+    engine: "cycles"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 2.0
+    max_samples: 512
+    denoiser: "OpenImageDenoise"
+    gi_primary: "Path Tracing"
+    gi_secondary: "Light Tree"
+    max_bounces: 12
+    tone_mapping:
+      engine: "cycles"
+      color_transform: "AgX"
+      look: "AgX - Medium High Contrast"
+      exposure_ev: -2.6
+      highlight_compression: 1.5
+      contrast: 1.2
+      white_balance_kelvin: 6200.0
+      saturation: 0.04
+    lights:
+      - name: "Nishita_Sun_Golden"
+        light_type: "sun"
+        engine: "cycles"
+        intensity: 4.5
+        unit: "w_per_sqm"
+        color_kelvin: 4400.0
+        color_rgb: [1.0, 0.78, 0.56]
+        size_x_m: 1.0
+        size_y_m: 1.0
+        spread_deg: 180.0
+        elevation_deg: 14.0
+        azimuth_deg: 245.0
+        is_portal: false
+        lightmix_group: "Sun"
+    camera:
+      name: "CAM_CYCLES_GoldenHour"
+      engine: "cycles"
+      focal_length_mm: 28.0
+      sensor_width_mm: 36.0
+      f_stop: 8.0
+      shutter_speed_s: 0.004
+      iso: 100
+      ev_compensation: -2.6
+      vertical_tilt_correction: true
+      dof_enabled: false
+      focus_distance_m: 14.0
+      eye_height_m: 1.55
+    render_elements:
+      - "Cryptomatte_Object"
+      - "Cryptomatte_Material"
+      - "Mist"
+      - "Ambient_Occlusion"
+    notes: "Blender 4.x Nishita fiziksel gökyüzü ve AgX ile yüksek dinamik aralıklı dış mekân."
+
+  - recipe_id: "cycles_int_daylight"
+    title: "Cycles — İç Mekân Gün Işığı (Light Portals + OIDN)"
+    mood: "interior_daylight"
+    engine: "cycles"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 1.8
+    max_samples: 768
+    denoiser: "OpenImageDenoise"
+    gi_primary: "Path Tracing"
+    gi_secondary: "Light Tree"
+    max_bounces: 14
+    tone_mapping:
+      engine: "cycles"
+      color_transform: "AgX"
+      look: "AgX - Base Contrast"
+      exposure_ev: 0.6
+      highlight_compression: 1.5
+      contrast: 1.0
+      white_balance_kelvin: 6000.0
+      saturation: 0.0
+    lights:
+      - name: "Window_Portal_Main"
+        light_type: "portal"
+        engine: "cycles"
+        intensity: 1.0
+        unit: "multiplier"
+        color_kelvin: 6500.0
+        color_rgb: [1.0, 1.0, 1.0]
+        size_x_m: 3.2
+        size_y_m: 2.6
+        spread_deg: 180.0
+        elevation_deg: 0.0
+        azimuth_deg: 0.0
+        is_portal: true
+        lightmix_group: "Sky"
+      - name: "Interior_Fill_Warm"
+        light_type: "area"
+        engine: "cycles"
+        intensity: 18.0
+        unit: "watts"
+        color_kelvin: 2800.0
+        color_rgb: [1.0, 0.65, 0.35]
+        size_x_m: 1.2
+        size_y_m: 0.25
+        spread_deg: 110.0
+        elevation_deg: 0.0
+        azimuth_deg: 0.0
+        is_portal: false
+        lightmix_group: "Interior_Warm"
+    camera:
+      name: "CAM_CYCLES_IntDaylight"
+      engine: "cycles"
+      focal_length_mm: 24.0
+      sensor_width_mm: 36.0
+      f_stop: 5.6
+      shutter_speed_s: 0.016
+      iso: 200
+      ev_compensation: 0.6
+      vertical_tilt_correction: true
+      dof_enabled: false
+      focus_distance_m: 4.5
+      eye_height_m: 1.35
+    render_elements:
+      - "Cryptomatte_Material"
+      - "Denoising_Albedo"
+      - "Denoising_Normal"
+      - "Ambient_Occlusion"
+    notes: "Pencere portalları ve Light Tree ile iç mekân dolaylı aydınlatma gürültüsünü minimize eder."
+
+  - recipe_id: "cycles_int_dusk"
+    title: "Cycles — İç Mekân Akşam / Sıcak Katmanlı Aydınlatma"
+    mood: "interior_dusk"
+    engine: "cycles"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 2.0
+    max_samples: 640
+    denoiser: "OpenImageDenoise"
+    gi_primary: "Path Tracing"
+    gi_secondary: "Light Tree"
+    max_bounces: 12
+    tone_mapping:
+      engine: "cycles"
+      color_transform: "AgX"
+      look: "AgX - Punchy"
+      exposure_ev: 1.2
+      highlight_compression: 1.8
+      contrast: 1.4
+      white_balance_kelvin: 5200.0
+      saturation: 0.05
+    lights:
+      - name: "Cove_LED_2700K"
+        light_type: "area"
+        engine: "cycles"
+        intensity: 28.0
+        unit: "watts"
+        color_kelvin: 2700.0
+        color_rgb: [1.0, 0.62, 0.30]
+        size_x_m: 4.0
+        size_y_m: 0.12
+        spread_deg: 95.0
+        elevation_deg: 0.0
+        azimuth_deg: 0.0
+        is_portal: false
+        lightmix_group: "Interior_Warm"
+    camera:
+      name: "CAM_CYCLES_IntDusk"
+      engine: "cycles"
+      focal_length_mm: 35.0
+      sensor_width_mm: 36.0
+      f_stop: 4.0
+      shutter_speed_s: 0.033
+      iso: 400
+      ev_compensation: 1.2
+      vertical_tilt_correction: true
+      dof_enabled: true
+      focus_distance_m: 3.8
+      eye_height_m: 1.30
+    render_elements:
+      - "Cryptomatte_Object"
+      - "Mist"
+    notes: "Akşam iç mekânında 2700K gizli LED bantları ve derinlikli DOF vurgusu."
+
+  - recipe_id: "corona_aerial_masterplan"
+    title: "Corona — Kuş Bakışı Vaziyet & Kütle Sunumu"
+    mood: "aerial_masterplan"
+    engine: "corona"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 3.0
+    max_samples: 100
+    denoiser: "Corona High Quality"
+    gi_primary: "Path Tracing"
+    gi_secondary: "UHD Cache"
+    max_bounces: 10
+    tone_mapping:
+      engine: "corona"
+      color_transform: "ACES OT"
+      look: "Masterplan Crisp"
+      exposure_ev: -3.5
+      highlight_compression: 2.0
+      contrast: 1.6
+      white_balance_kelvin: 6500.0
+      saturation: 0.03
+    lights:
+      - name: "CoronaSun_Aerial"
+        light_type: "sun"
+        engine: "corona"
+        intensity: 1.0
+        unit: "multiplier"
+        color_kelvin: 5600.0
+        color_rgb: [1.0, 0.96, 0.90]
+        size_x_m: 1.0
+        size_y_m: 1.0
+        spread_deg: 180.0
+        elevation_deg: 42.0
+        azimuth_deg: 140.0
+        is_portal: false
+        lightmix_group: "Sun"
+    camera:
+      name: "CAM_AERIAL_Masterplan"
+      engine: "corona"
+      focal_length_mm: 50.0
+      sensor_width_mm: 36.0
+      f_stop: 11.0
+      shutter_speed_s: 0.004
+      iso: 100
+      ev_compensation: 0.0
+      vertical_tilt_correction: false
+      dof_enabled: false
+      focus_distance_m: 65.0
+      eye_height_m: 45.0
+    render_elements:
+      - "CShading_LightMix"
+      - "CGeometry_ZDepth"
+      - "CMasking_WireColor"
+    notes: "45° izometrik yaklaşım ile kütle, çatı ve peyzaj sürekliliğini netleştirir."

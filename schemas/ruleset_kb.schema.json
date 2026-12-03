@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "BuildingTypology": {
+      "description": "Supported architectural building typologies.",
+      "enum": [
+        "residential",
+        "villa",
+        "hospitality",
+        "commercial",
+        "cultural",
+        "mixed_use"
+      ],
+      "title": "BuildingTypology",
+      "type": "string"
+    },
+    "Discipline": {
+      "description": "Specialist director discipline within Architect-Master.",
+      "enum": [
+        "chief_architect",
+        "interior",
+        "technical",
+        "construction",
+        "corona",
+        "cycles",
+        "visualization",
+        "presentation"
+      ],
+      "title": "Discipline",
+      "type": "string"
+    },
+    "RuleDefinition": {
+      "additionalProperties": false,
+      "description": "Single declarative architectural/interior/construction rule in YAML KB.",
+      "properties": {
+        "applicable_typologies": {
+          "items": {
+            "$ref": "#/$defs/BuildingTypology"
+          },
+          "title": "Applicable Typologies",
+          "type": "array"
+        },
+        "description": {
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Description",
+          "type": "string"
+        },
+        "discipline": {
+          "$ref": "#/$defs/Discipline"
+        },
+        "metric": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Metric",
+          "type": "string"
+        },
+        "operator": {
+          "pattern": "^(>=|<=|>|<|==|!=|between)$",
+          "title": "Operator",
+          "type": "string"
+        },
+        "recommendation": {
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Recommendation",
+          "type": "string"
+        },
+        "rule_id": {
+          "maxLength": 64,
+          "minLength": 3,
+          "pattern": "^[A-Z]+-[0-9]{3}$",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "standard_ref": {
+          "default": "",
+          "maxLength": 160,
+          "title": "Standard Ref",
+          "type": "string"
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Threshold"
+        },
+        "threshold_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threshold Max"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "unit": {
+          "default": "",
+          "maxLength": 32,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "discipline",
+        "title",
+        "severity",
+        "metric",
+        "operator",
+        "threshold",
+        "description",
+        "recommendation"
+      ],
+      "title": "RuleDefinition",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Severity level of an architectural, technical, or CI finding.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "$id": "https://architect-master.local/schemas/ruleset_kb.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "YAML Knowledge Base document containing domain review rules.",
+  "properties": {
+    "description": {
+      "maxLength": 600,
+      "minLength": 5,
+      "title": "Description",
+      "type": "string"
+    },
+    "domain": {
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Domain",
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/RuleDefinition"
+      },
+      "minItems": 1,
+      "title": "Rules",
+      "type": "array"
+    },
+    "schema_version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "domain",
+    "description",
+    "rules"
+  ],
+  "title": "RulesetKB",
+  "type": "object"
+}

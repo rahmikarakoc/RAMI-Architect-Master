@@ -1,0 +1,271 @@
+{
+  "$defs": {
+    "CoronaPhysicalMaterial": {
+      "additionalProperties": false,
+      "description": "Physically-based Chaos Corona Physical Material parameter model.",
+      "properties": {
+        "anisotropy": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "title": "Anisotropy",
+          "type": "number"
+        },
+        "base_color": {
+          "default": [
+            0.75,
+            0.72,
+            0.68
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Base Color",
+          "type": "array"
+        },
+        "base_level": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Base Level",
+          "type": "number"
+        },
+        "bump_strength": {
+          "default": 0.2,
+          "maximum": 2.0,
+          "minimum": 0.0,
+          "title": "Bump Strength",
+          "type": "number"
+        },
+        "clearcoat_amount": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Clearcoat Amount",
+          "type": "number"
+        },
+        "clearcoat_ior": {
+          "default": 1.5,
+          "maximum": 2.5,
+          "minimum": 1.0,
+          "title": "Clearcoat Ior",
+          "type": "number"
+        },
+        "clearcoat_roughness": {
+          "default": 0.1,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Clearcoat Roughness",
+          "type": "number"
+        },
+        "displacement_mm": {
+          "default": 0.0,
+          "maximum": 200.0,
+          "minimum": 0.0,
+          "title": "Displacement Mm",
+          "type": "number"
+        },
+        "emission_color": {
+          "default": [
+            1.0,
+            0.95,
+            0.88
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Emission Color",
+          "type": "array"
+        },
+        "emission_kelvin": {
+          "anyOf": [
+            {
+              "maximum": 20000.0,
+              "minimum": 1000.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emission Kelvin"
+        },
+        "emission_level": {
+          "default": 0.0,
+          "maximum": 1000.0,
+          "minimum": 0.0,
+          "title": "Emission Level",
+          "type": "number"
+        },
+        "ior": {
+          "default": 1.52,
+          "maximum": 3.5,
+          "minimum": 1.0,
+          "title": "Ior",
+          "type": "number"
+        },
+        "metalness": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Metalness",
+          "type": "number"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "opacity": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Opacity",
+          "type": "number"
+        },
+        "refraction_amount": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Refraction Amount",
+          "type": "number"
+        },
+        "roughness": {
+          "default": 0.35,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Roughness",
+          "type": "number"
+        },
+        "sheen_amount": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sheen Amount",
+          "type": "number"
+        },
+        "sheen_roughness": {
+          "default": 0.5,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sheen Roughness",
+          "type": "number"
+        },
+        "sss_fraction": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sss Fraction",
+          "type": "number"
+        },
+        "sss_radius_mm": {
+          "default": 10.0,
+          "maximum": 1000.0,
+          "minimum": 0.0,
+          "title": "Sss Radius Mm",
+          "type": "number"
+        },
+        "thin_shell": {
+          "default": false,
+          "title": "Thin Shell",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CoronaPhysicalMaterial",
+      "type": "object"
+    },
+    "MaterialPresetEntry": {
+      "additionalProperties": false,
+      "description": "Calibrated architectural PBR material preset entry.",
+      "properties": {
+        "category": {
+          "maxLength": 60,
+          "minLength": 2,
+          "title": "Category",
+          "type": "string"
+        },
+        "corona": {
+          "$ref": "#/$defs/CoronaPhysicalMaterial"
+        },
+        "description": {
+          "maxLength": 500,
+          "minLength": 5,
+          "title": "Description",
+          "type": "string"
+        },
+        "material_id": {
+          "maxLength": 80,
+          "minLength": 2,
+          "pattern": "^[a-z0-9_-]+$",
+          "title": "Material Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "material_id",
+        "category",
+        "description",
+        "corona"
+      ],
+      "title": "MaterialPresetEntry",
+      "type": "object"
+    }
+  },
+  "$id": "https://architect-master.local/schemas/material_presets_kb.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "YAML Knowledge Base document containing calibrated architectural materials.",
+  "properties": {
+    "description": {
+      "maxLength": 600,
+      "minLength": 5,
+      "title": "Description",
+      "type": "string"
+    },
+    "materials": {
+      "items": {
+        "$ref": "#/$defs/MaterialPresetEntry"
+      },
+      "minItems": 1,
+      "title": "Materials",
+      "type": "array"
+    },
+    "schema_version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "description",
+    "materials"
+  ],
+  "title": "MaterialPresetsKB",
+  "type": "object"
+}

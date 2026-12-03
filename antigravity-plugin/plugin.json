@@ -1,0 +1,11 @@
+{
+  "name": "architect-master",
+  "displayName": "Architect-Master v1",
+  "version": "1.0.0",
+  "description": "Multi-director architectural review, interior ergonomics, technical/construction audit, Corona & Cycles render strategy, and presentation asset studio.",
+  "suggestedPrompts": [
+    "Bu projeyi Architect-Master ile analiz et, puanla ve Corona/Cycles render stratejisi üret",
+    "YAML Knowledge Base ve JSON Schema doğrulamasını çalıştır, Quality Gate raporu hazırla",
+    "Corona malzeme kütüphanesini Blender 4.x Cycles Principled BSDF'e dönüştür"
+  ]
+}

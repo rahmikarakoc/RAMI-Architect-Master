@@ -1,0 +1,82 @@
+{
+  "$id": "https://architect-master.local/schemas/quality_gate_policy.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "CI/CD Quality Gate threshold policy.",
+  "properties": {
+    "max_critical_findings": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Max Critical Findings",
+      "type": "integer"
+    },
+    "max_skipped_ratio_pct": {
+      "default": 10.0,
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Max Skipped Ratio Pct",
+      "type": "number"
+    },
+    "max_test_errors": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Max Test Errors",
+      "type": "integer"
+    },
+    "max_test_failures": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Max Test Failures",
+      "type": "integer"
+    },
+    "min_architecture_score": {
+      "default": 70.0,
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Min Architecture Score",
+      "type": "number"
+    },
+    "min_branch_coverage_pct": {
+      "default": 75.0,
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Min Branch Coverage Pct",
+      "type": "number"
+    },
+    "min_interior_score": {
+      "default": 70.0,
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Min Interior Score",
+      "type": "number"
+    },
+    "min_line_coverage_pct": {
+      "default": 85.0,
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Min Line Coverage Pct",
+      "type": "number"
+    },
+    "min_total_tests": {
+      "default": 1,
+      "minimum": 0,
+      "title": "Min Total Tests",
+      "type": "integer"
+    },
+    "require_kb_valid": {
+      "default": true,
+      "title": "Require Kb Valid",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version"
+  ],
+  "title": "QualityGatePolicy",
+  "type": "object"
+}

@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+min_line_coverage_pct: 85.0
+min_branch_coverage_pct: 75.0
+max_test_failures: 0
+max_test_errors: 0
+min_total_tests: 20
+max_skipped_ratio_pct: 5.0
+require_kb_valid: true
+min_architecture_score: 75.0
+min_interior_score: 75.0
+max_critical_findings: 0

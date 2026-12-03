@@ -1,0 +1,1534 @@
+{
+  "$defs": {
+    "ActionItem": {
+      "additionalProperties": false,
+      "description": "Concrete prioritized improvement action derived from findings.",
+      "properties": {
+        "action": {
+          "maxLength": 2000,
+          "minLength": 5,
+          "title": "Action",
+          "type": "string"
+        },
+        "discipline": {
+          "$ref": "#/$defs/Discipline"
+        },
+        "estimated_score_impact": {
+          "maximum": 25.0,
+          "minimum": 0.0,
+          "title": "Estimated Score Impact",
+          "type": "number"
+        },
+        "priority": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "related_rule_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Related Rule Ids",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "priority",
+        "discipline",
+        "title",
+        "action",
+        "estimated_score_impact"
+      ],
+      "title": "ActionItem",
+      "type": "object"
+    },
+    "AssetKind": {
+      "description": "Supported architectural input artifact formats.",
+      "enum": [
+        "pdf",
+        "dxf",
+        "dwg",
+        "ifc",
+        "image"
+      ],
+      "title": "AssetKind",
+      "type": "string"
+    },
+    "CameraSpec": {
+      "additionalProperties": false,
+      "description": "Architectural camera specification supporting two-point tilt shift.",
+      "properties": {
+        "dof_enabled": {
+          "default": false,
+          "title": "Dof Enabled",
+          "type": "boolean"
+        },
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "ev_compensation": {
+          "default": 0.0,
+          "maximum": 10.0,
+          "minimum": -10.0,
+          "title": "Ev Compensation",
+          "type": "number"
+        },
+        "eye_height_m": {
+          "default": 1.55,
+          "maximum": 200.0,
+          "minimum": 0.2,
+          "title": "Eye Height M",
+          "type": "number"
+        },
+        "f_stop": {
+          "default": 8.0,
+          "maximum": 32.0,
+          "minimum": 1.0,
+          "title": "F Stop",
+          "type": "number"
+        },
+        "focal_length_mm": {
+          "default": 28.0,
+          "maximum": 200.0,
+          "minimum": 12.0,
+          "title": "Focal Length Mm",
+          "type": "number"
+        },
+        "focus_distance_m": {
+          "default": 5.0,
+          "exclusiveMinimum": 0.1,
+          "maximum": 500.0,
+          "title": "Focus Distance M",
+          "type": "number"
+        },
+        "iso": {
+          "default": 100,
+          "maximum": 12800,
+          "minimum": 50,
+          "title": "Iso",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "sensor_width_mm": {
+          "default": 36.0,
+          "maximum": 70.0,
+          "minimum": 16.0,
+          "title": "Sensor Width Mm",
+          "type": "number"
+        },
+        "shutter_speed_s": {
+          "default": 0.008,
+          "exclusiveMinimum": 0.0001,
+          "maximum": 30.0,
+          "title": "Shutter Speed S",
+          "type": "number"
+        },
+        "vertical_tilt_correction": {
+          "default": true,
+          "title": "Vertical Tilt Correction",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "engine"
+      ],
+      "title": "CameraSpec",
+      "type": "object"
+    },
+    "CompositeScore": {
+      "additionalProperties": false,
+      "description": "Aggregated multi-discipline project score and readiness classification.",
+      "properties": {
+        "architecture_score": {
+          "$ref": "#/$defs/DisciplineScore"
+        },
+        "construction_score": {
+          "$ref": "#/$defs/DisciplineScore"
+        },
+        "grade": {
+          "$ref": "#/$defs/ScoreGrade"
+        },
+        "interior_score": {
+          "$ref": "#/$defs/DisciplineScore"
+        },
+        "overall_score": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Overall Score",
+          "type": "number"
+        },
+        "projected_score_after_improvements": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Projected Score After Improvements",
+          "type": "number"
+        },
+        "readiness_status": {
+          "pattern": "^(production_ready|conditional_pass|revision_required|blocked)$",
+          "title": "Readiness Status",
+          "type": "string"
+        },
+        "technical_score": {
+          "$ref": "#/$defs/DisciplineScore"
+        },
+        "visualization_score": {
+          "$ref": "#/$defs/DisciplineScore"
+        }
+      },
+      "required": [
+        "overall_score",
+        "grade",
+        "readiness_status",
+        "architecture_score",
+        "interior_score",
+        "technical_score",
+        "construction_score",
+        "visualization_score",
+        "projected_score_after_improvements"
+      ],
+      "title": "CompositeScore",
+      "type": "object"
+    },
+    "CoronaPhysicalMaterial": {
+      "additionalProperties": false,
+      "description": "Physically-based Chaos Corona Physical Material parameter model.",
+      "properties": {
+        "anisotropy": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "title": "Anisotropy",
+          "type": "number"
+        },
+        "base_color": {
+          "default": [
+            0.75,
+            0.72,
+            0.68
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Base Color",
+          "type": "array"
+        },
+        "base_level": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Base Level",
+          "type": "number"
+        },
+        "bump_strength": {
+          "default": 0.2,
+          "maximum": 2.0,
+          "minimum": 0.0,
+          "title": "Bump Strength",
+          "type": "number"
+        },
+        "clearcoat_amount": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Clearcoat Amount",
+          "type": "number"
+        },
+        "clearcoat_ior": {
+          "default": 1.5,
+          "maximum": 2.5,
+          "minimum": 1.0,
+          "title": "Clearcoat Ior",
+          "type": "number"
+        },
+        "clearcoat_roughness": {
+          "default": 0.1,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Clearcoat Roughness",
+          "type": "number"
+        },
+        "displacement_mm": {
+          "default": 0.0,
+          "maximum": 200.0,
+          "minimum": 0.0,
+          "title": "Displacement Mm",
+          "type": "number"
+        },
+        "emission_color": {
+          "default": [
+            1.0,
+            0.95,
+            0.88
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Emission Color",
+          "type": "array"
+        },
+        "emission_kelvin": {
+          "anyOf": [
+            {
+              "maximum": 20000.0,
+              "minimum": 1000.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emission Kelvin"
+        },
+        "emission_level": {
+          "default": 0.0,
+          "maximum": 1000.0,
+          "minimum": 0.0,
+          "title": "Emission Level",
+          "type": "number"
+        },
+        "ior": {
+          "default": 1.52,
+          "maximum": 3.5,
+          "minimum": 1.0,
+          "title": "Ior",
+          "type": "number"
+        },
+        "metalness": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Metalness",
+          "type": "number"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "opacity": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Opacity",
+          "type": "number"
+        },
+        "refraction_amount": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Refraction Amount",
+          "type": "number"
+        },
+        "roughness": {
+          "default": 0.35,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Roughness",
+          "type": "number"
+        },
+        "sheen_amount": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sheen Amount",
+          "type": "number"
+        },
+        "sheen_roughness": {
+          "default": 0.5,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sheen Roughness",
+          "type": "number"
+        },
+        "sss_fraction": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sss Fraction",
+          "type": "number"
+        },
+        "sss_radius_mm": {
+          "default": 10.0,
+          "maximum": 1000.0,
+          "minimum": 0.0,
+          "title": "Sss Radius Mm",
+          "type": "number"
+        },
+        "thin_shell": {
+          "default": false,
+          "title": "Thin Shell",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CoronaPhysicalMaterial",
+      "type": "object"
+    },
+    "CriterionScore": {
+      "additionalProperties": false,
+      "description": "Single weighted criterion score inside a discipline evaluation.",
+      "properties": {
+        "criterion_id": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Criterion Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 140,
+          "minLength": 2,
+          "title": "Label",
+          "type": "string"
+        },
+        "rationale": {
+          "maxLength": 600,
+          "minLength": 3,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "raw_score": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Raw Score",
+          "type": "number"
+        },
+        "weight": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Weight",
+          "type": "number"
+        },
+        "weighted_score": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Weighted Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "criterion_id",
+        "label",
+        "weight",
+        "raw_score",
+        "weighted_score",
+        "rationale"
+      ],
+      "title": "CriterionScore",
+      "type": "object"
+    },
+    "CyclesPrincipledMaterial": {
+      "additionalProperties": false,
+      "description": "Blender 4.x Cycles Principled BSDF v2 parameter model.",
+      "properties": {
+        "alpha": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "anisotropic": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Anisotropic",
+          "type": "number"
+        },
+        "anisotropic_rotation": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Anisotropic Rotation",
+          "type": "number"
+        },
+        "base_color": {
+          "default": [
+            0.75,
+            0.72,
+            0.68
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Base Color",
+          "type": "array"
+        },
+        "coat_ior": {
+          "default": 1.5,
+          "maximum": 2.5,
+          "minimum": 1.0,
+          "title": "Coat Ior",
+          "type": "number"
+        },
+        "coat_roughness": {
+          "default": 0.1,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Coat Roughness",
+          "type": "number"
+        },
+        "coat_weight": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Coat Weight",
+          "type": "number"
+        },
+        "displacement_scale_m": {
+          "default": 0.0,
+          "maximum": 0.2,
+          "minimum": 0.0,
+          "title": "Displacement Scale M",
+          "type": "number"
+        },
+        "emission_color": {
+          "default": [
+            1.0,
+            0.95,
+            0.88
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Emission Color",
+          "type": "array"
+        },
+        "emission_strength": {
+          "default": 0.0,
+          "maximum": 1000.0,
+          "minimum": 0.0,
+          "title": "Emission Strength",
+          "type": "number"
+        },
+        "ior": {
+          "default": 1.52,
+          "maximum": 3.5,
+          "minimum": 1.0,
+          "title": "Ior",
+          "type": "number"
+        },
+        "metallic": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Metallic",
+          "type": "number"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "normal_strength": {
+          "default": 0.2,
+          "maximum": 2.0,
+          "minimum": 0.0,
+          "title": "Normal Strength",
+          "type": "number"
+        },
+        "roughness": {
+          "default": 0.35,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Roughness",
+          "type": "number"
+        },
+        "sheen_roughness": {
+          "default": 0.5,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sheen Roughness",
+          "type": "number"
+        },
+        "sheen_weight": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Sheen Weight",
+          "type": "number"
+        },
+        "subsurface_scale_m": {
+          "default": 0.01,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Subsurface Scale M",
+          "type": "number"
+        },
+        "subsurface_weight": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Subsurface Weight",
+          "type": "number"
+        },
+        "thin_walled": {
+          "default": false,
+          "title": "Thin Walled",
+          "type": "boolean"
+        },
+        "transmission_weight": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Transmission Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CyclesPrincipledMaterial",
+      "type": "object"
+    },
+    "DirectorReport": {
+      "additionalProperties": false,
+      "description": "Output emitted by a single specialist director.",
+      "properties": {
+        "discipline": {
+          "$ref": "#/$defs/Discipline"
+        },
+        "executive_summary": {
+          "maxLength": 2000,
+          "minLength": 5,
+          "title": "Executive Summary",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "improvements": {
+          "items": {
+            "$ref": "#/$defs/ActionItem"
+          },
+          "title": "Improvements",
+          "type": "array"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "title": "Metrics",
+          "type": "object"
+        }
+      },
+      "required": [
+        "discipline",
+        "executive_summary"
+      ],
+      "title": "DirectorReport",
+      "type": "object"
+    },
+    "Discipline": {
+      "description": "Specialist director discipline within Architect-Master.",
+      "enum": [
+        "chief_architect",
+        "interior",
+        "technical",
+        "construction",
+        "corona",
+        "cycles",
+        "visualization",
+        "presentation"
+      ],
+      "title": "Discipline",
+      "type": "string"
+    },
+    "DisciplineScore": {
+      "additionalProperties": false,
+      "description": "Complete weighted score breakdown for one discipline.",
+      "properties": {
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/CriterionScore"
+          },
+          "minItems": 1,
+          "title": "Criteria",
+          "type": "array"
+        },
+        "critical_findings_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Critical Findings Count",
+          "type": "integer"
+        },
+        "discipline": {
+          "$ref": "#/$defs/Discipline"
+        },
+        "final_score": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Final Score",
+          "type": "number"
+        },
+        "grade": {
+          "$ref": "#/$defs/ScoreGrade"
+        },
+        "high_findings_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "High Findings Count",
+          "type": "integer"
+        },
+        "penalty_points": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Penalty Points",
+          "type": "number"
+        },
+        "raw_weighted_total": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Raw Weighted Total",
+          "type": "number"
+        }
+      },
+      "required": [
+        "discipline",
+        "raw_weighted_total",
+        "penalty_points",
+        "final_score",
+        "grade",
+        "criteria"
+      ],
+      "title": "DisciplineScore",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "Single structured audit finding emitted by a director or validator.",
+      "properties": {
+        "description": {
+          "maxLength": 2000,
+          "minLength": 5,
+          "title": "Description",
+          "type": "string"
+        },
+        "discipline": {
+          "$ref": "#/$defs/Discipline"
+        },
+        "expected_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Value"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "metric_name": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Metric Name"
+        },
+        "observed_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed Value"
+        },
+        "recommendation": {
+          "maxLength": 2000,
+          "minLength": 5,
+          "title": "Recommendation",
+          "type": "string"
+        },
+        "rule_id": {
+          "maxLength": 64,
+          "minLength": 3,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "discipline",
+        "severity",
+        "title",
+        "description",
+        "recommendation"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "IngestedAsset": {
+      "additionalProperties": false,
+      "description": "Metadata extracted from an ingested PDF, DXF/DWG, IFC, or image file.",
+      "properties": {
+        "file_size_bytes": {
+          "minimum": 0,
+          "title": "File Size Bytes",
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssetKind"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Metadata",
+          "type": "object"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "valid": {
+          "default": true,
+          "title": "Valid",
+          "type": "boolean"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "kind",
+        "file_size_bytes",
+        "summary"
+      ],
+      "title": "IngestedAsset",
+      "type": "object"
+    },
+    "LightSpec": {
+      "additionalProperties": false,
+      "description": "Engine-agnostic and convertible architectural light rig node.",
+      "properties": {
+        "azimuth_deg": {
+          "default": 135.0,
+          "maximum": 360.0,
+          "minimum": 0.0,
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "color_kelvin": {
+          "default": 5500.0,
+          "maximum": 20000.0,
+          "minimum": 1500.0,
+          "title": "Color Kelvin",
+          "type": "number"
+        },
+        "color_rgb": {
+          "default": [
+            1.0,
+            0.98,
+            0.95
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Color Rgb",
+          "type": "array"
+        },
+        "elevation_deg": {
+          "default": 35.0,
+          "maximum": 90.0,
+          "minimum": -10.0,
+          "title": "Elevation Deg",
+          "type": "number"
+        },
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "intensity": {
+          "maximum": 1000000.0,
+          "minimum": 0.0,
+          "title": "Intensity",
+          "type": "number"
+        },
+        "is_portal": {
+          "default": false,
+          "title": "Is Portal",
+          "type": "boolean"
+        },
+        "light_type": {
+          "pattern": "^(sun|area|point|spot|hdri|portal)$",
+          "title": "Light Type",
+          "type": "string"
+        },
+        "lightmix_group": {
+          "default": "Key",
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Lightmix Group",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "size_x_m": {
+          "default": 1.0,
+          "exclusiveMinimum": 0.0,
+          "maximum": 500.0,
+          "title": "Size X M",
+          "type": "number"
+        },
+        "size_y_m": {
+          "default": 1.0,
+          "exclusiveMinimum": 0.0,
+          "maximum": 500.0,
+          "title": "Size Y M",
+          "type": "number"
+        },
+        "spread_deg": {
+          "default": 120.0,
+          "exclusiveMinimum": 1.0,
+          "maximum": 180.0,
+          "title": "Spread Deg",
+          "type": "number"
+        },
+        "unit": {
+          "default": "watts",
+          "pattern": "^(watts|lumens|w_per_sqm|ev|multiplier)$",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "light_type",
+        "engine",
+        "intensity"
+      ],
+      "title": "LightSpec",
+      "type": "object"
+    },
+    "LightingMood": {
+      "description": "Architectural lighting mood presets.",
+      "enum": [
+        "interior_daylight",
+        "interior_dusk",
+        "exterior_golden_hour",
+        "exterior_blue_hour",
+        "aerial_masterplan",
+        "clay_concept",
+        "technical_section"
+      ],
+      "title": "LightingMood",
+      "type": "string"
+    },
+    "PresentationPackage": {
+      "additionalProperties": false,
+      "description": "Generated presentation deliverables produced by the Presentation Director.",
+      "properties": {
+        "deliverable_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Deliverable Files",
+          "type": "array"
+        },
+        "executive_bullets": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Executive Bullets",
+          "type": "array"
+        },
+        "html_board": {
+          "minLength": 20,
+          "title": "Html Board",
+          "type": "string"
+        },
+        "markdown_report": {
+          "minLength": 20,
+          "title": "Markdown Report",
+          "type": "string"
+        }
+      },
+      "required": [
+        "markdown_report",
+        "html_board"
+      ],
+      "title": "PresentationPackage",
+      "type": "object"
+    },
+    "RenderEngine": {
+      "description": "Supported physically-based architectural rendering engines.",
+      "enum": [
+        "corona",
+        "cycles"
+      ],
+      "title": "RenderEngine",
+      "type": "string"
+    },
+    "RenderRecipe": {
+      "additionalProperties": false,
+      "description": "Complete engine-specific render recipe loaded from YAML KB.",
+      "properties": {
+        "camera": {
+          "$ref": "#/$defs/CameraSpec"
+        },
+        "denoiser": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Denoiser",
+          "type": "string"
+        },
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "gi_primary": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Gi Primary",
+          "type": "string"
+        },
+        "gi_secondary": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Gi Secondary",
+          "type": "string"
+        },
+        "lights": {
+          "items": {
+            "$ref": "#/$defs/LightSpec"
+          },
+          "minItems": 1,
+          "title": "Lights",
+          "type": "array"
+        },
+        "max_bounces": {
+          "default": 12,
+          "maximum": 64,
+          "minimum": 2,
+          "title": "Max Bounces",
+          "type": "integer"
+        },
+        "max_samples": {
+          "maximum": 32768,
+          "minimum": 16,
+          "title": "Max Samples",
+          "type": "integer"
+        },
+        "mood": {
+          "$ref": "#/$defs/LightingMood"
+        },
+        "noise_limit_pct": {
+          "exclusiveMinimum": 0.1,
+          "maximum": 25.0,
+          "title": "Noise Limit Pct",
+          "type": "number"
+        },
+        "notes": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Notes",
+          "type": "string"
+        },
+        "recipe_id": {
+          "maxLength": 80,
+          "minLength": 3,
+          "pattern": "^[a-z0-9_-]+$",
+          "title": "Recipe Id",
+          "type": "string"
+        },
+        "render_elements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Render Elements",
+          "type": "array"
+        },
+        "resolution_height": {
+          "maximum": 16384,
+          "minimum": 240,
+          "title": "Resolution Height",
+          "type": "integer"
+        },
+        "resolution_width": {
+          "maximum": 16384,
+          "minimum": 320,
+          "title": "Resolution Width",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "tone_mapping": {
+          "$ref": "#/$defs/ToneMappingSpec"
+        }
+      },
+      "required": [
+        "recipe_id",
+        "title",
+        "mood",
+        "engine",
+        "resolution_width",
+        "resolution_height",
+        "noise_limit_pct",
+        "max_samples",
+        "denoiser",
+        "gi_primary",
+        "gi_secondary",
+        "tone_mapping",
+        "lights",
+        "camera"
+      ],
+      "title": "RenderRecipe",
+      "type": "object"
+    },
+    "RenderStrategy": {
+      "additionalProperties": false,
+      "description": "Compiled render strategy and executable script for a target engine.",
+      "properties": {
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "generated_script": {
+          "minLength": 20,
+          "title": "Generated Script",
+          "type": "string"
+        },
+        "materials_converted": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CoronaPhysicalMaterial"
+              },
+              {
+                "$ref": "#/$defs/CyclesPrincipledMaterial"
+              }
+            ]
+          },
+          "title": "Materials Converted",
+          "type": "array"
+        },
+        "optimization_checklist": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Optimization Checklist",
+          "type": "array"
+        },
+        "recipes": {
+          "items": {
+            "$ref": "#/$defs/RenderRecipe"
+          },
+          "title": "Recipes",
+          "type": "array"
+        },
+        "script_filename": {
+          "maxLength": 120,
+          "minLength": 3,
+          "title": "Script Filename",
+          "type": "string"
+        },
+        "script_language": {
+          "pattern": "^(maxscript|blender_python)$",
+          "title": "Script Language",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine",
+        "recipes",
+        "materials_converted",
+        "script_language",
+        "script_filename",
+        "generated_script"
+      ],
+      "title": "RenderStrategy",
+      "type": "object"
+    },
+    "ScoreGrade": {
+      "description": "Letter grade mapped from normalized 0-100 scores.",
+      "enum": [
+        "A+",
+        "A",
+        "B+",
+        "B",
+        "C",
+        "D",
+        "F"
+      ],
+      "title": "ScoreGrade",
+      "type": "string"
+    },
+    "Severity": {
+      "description": "Severity level of an architectural, technical, or CI finding.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "ShotPlan": {
+      "additionalProperties": false,
+      "description": "Visualization director shot definition.",
+      "properties": {
+        "camera_lens_mm": {
+          "maximum": 135.0,
+          "minimum": 14.0,
+          "title": "Camera Lens Mm",
+          "type": "number"
+        },
+        "framing_notes": {
+          "maxLength": 600,
+          "minLength": 5,
+          "title": "Framing Notes",
+          "type": "string"
+        },
+        "mood": {
+          "$ref": "#/$defs/LightingMood"
+        },
+        "priority": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "shot_id": {
+          "maxLength": 40,
+          "minLength": 2,
+          "title": "Shot Id",
+          "type": "string"
+        },
+        "target_space": {
+          "maxLength": 120,
+          "minLength": 2,
+          "title": "Target Space",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shot_id",
+        "title",
+        "mood",
+        "camera_lens_mm",
+        "framing_notes",
+        "target_space",
+        "priority"
+      ],
+      "title": "ShotPlan",
+      "type": "object"
+    },
+    "ToneMappingSpec": {
+      "additionalProperties": false,
+      "description": "Color management and tone-mapping pipeline settings.",
+      "properties": {
+        "color_transform": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Color Transform",
+          "type": "string"
+        },
+        "contrast": {
+          "default": 1.5,
+          "maximum": 10.0,
+          "minimum": -10.0,
+          "title": "Contrast",
+          "type": "number"
+        },
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "exposure_ev": {
+          "default": 0.0,
+          "maximum": 10.0,
+          "minimum": -10.0,
+          "title": "Exposure Ev",
+          "type": "number"
+        },
+        "highlight_compression": {
+          "default": 2.0,
+          "maximum": 20.0,
+          "minimum": 1.0,
+          "title": "Highlight Compression",
+          "type": "number"
+        },
+        "look": {
+          "default": "None",
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Look",
+          "type": "string"
+        },
+        "saturation": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "title": "Saturation",
+          "type": "number"
+        },
+        "white_balance_kelvin": {
+          "default": 6500.0,
+          "maximum": 12000.0,
+          "minimum": 2000.0,
+          "title": "White Balance Kelvin",
+          "type": "number"
+        }
+      },
+      "required": [
+        "engine",
+        "color_transform"
+      ],
+      "title": "ToneMappingSpec",
+      "type": "object"
+    }
+  },
+  "$id": "https://architect-master.local/schemas/audit_report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Top-level unified architectural audit, scoring, render, and presentation report.",
+  "properties": {
+    "composite_score": {
+      "$ref": "#/$defs/CompositeScore"
+    },
+    "corona_strategy": {
+      "$ref": "#/$defs/RenderStrategy"
+    },
+    "cycles_strategy": {
+      "$ref": "#/$defs/RenderStrategy"
+    },
+    "director_reports": {
+      "additionalProperties": {
+        "$ref": "#/$defs/DirectorReport"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Discipline"
+      },
+      "title": "Director Reports",
+      "type": "object"
+    },
+    "domain_validation_findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Domain Validation Findings",
+      "type": "array"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "ingested_assets": {
+      "items": {
+        "$ref": "#/$defs/IngestedAsset"
+      },
+      "title": "Ingested Assets",
+      "type": "array"
+    },
+    "presentation": {
+      "$ref": "#/$defs/PresentationPackage"
+    },
+    "prioritized_roadmap": {
+      "items": {
+        "$ref": "#/$defs/ActionItem"
+      },
+      "title": "Prioritized Roadmap",
+      "type": "array"
+    },
+    "project_id": {
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "project_name": {
+      "maxLength": 160,
+      "minLength": 2,
+      "title": "Project Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "shot_plan": {
+      "items": {
+        "$ref": "#/$defs/ShotPlan"
+      },
+      "title": "Shot Plan",
+      "type": "array"
+    }
+  },
+  "required": [
+    "project_id",
+    "project_name",
+    "composite_score",
+    "corona_strategy",
+    "cycles_strategy",
+    "presentation"
+  ],
+  "title": "MasterAuditReport",
+  "type": "object"
+}

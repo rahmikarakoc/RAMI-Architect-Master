@@ -1,0 +1,444 @@
+{
+  "$defs": {
+    "CameraSpec": {
+      "additionalProperties": false,
+      "description": "Architectural camera specification supporting two-point tilt shift.",
+      "properties": {
+        "dof_enabled": {
+          "default": false,
+          "title": "Dof Enabled",
+          "type": "boolean"
+        },
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "ev_compensation": {
+          "default": 0.0,
+          "maximum": 10.0,
+          "minimum": -10.0,
+          "title": "Ev Compensation",
+          "type": "number"
+        },
+        "eye_height_m": {
+          "default": 1.55,
+          "maximum": 200.0,
+          "minimum": 0.2,
+          "title": "Eye Height M",
+          "type": "number"
+        },
+        "f_stop": {
+          "default": 8.0,
+          "maximum": 32.0,
+          "minimum": 1.0,
+          "title": "F Stop",
+          "type": "number"
+        },
+        "focal_length_mm": {
+          "default": 28.0,
+          "maximum": 200.0,
+          "minimum": 12.0,
+          "title": "Focal Length Mm",
+          "type": "number"
+        },
+        "focus_distance_m": {
+          "default": 5.0,
+          "exclusiveMinimum": 0.1,
+          "maximum": 500.0,
+          "title": "Focus Distance M",
+          "type": "number"
+        },
+        "iso": {
+          "default": 100,
+          "maximum": 12800,
+          "minimum": 50,
+          "title": "Iso",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "sensor_width_mm": {
+          "default": 36.0,
+          "maximum": 70.0,
+          "minimum": 16.0,
+          "title": "Sensor Width Mm",
+          "type": "number"
+        },
+        "shutter_speed_s": {
+          "default": 0.008,
+          "exclusiveMinimum": 0.0001,
+          "maximum": 30.0,
+          "title": "Shutter Speed S",
+          "type": "number"
+        },
+        "vertical_tilt_correction": {
+          "default": true,
+          "title": "Vertical Tilt Correction",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "engine"
+      ],
+      "title": "CameraSpec",
+      "type": "object"
+    },
+    "LightSpec": {
+      "additionalProperties": false,
+      "description": "Engine-agnostic and convertible architectural light rig node.",
+      "properties": {
+        "azimuth_deg": {
+          "default": 135.0,
+          "maximum": 360.0,
+          "minimum": 0.0,
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "color_kelvin": {
+          "default": 5500.0,
+          "maximum": 20000.0,
+          "minimum": 1500.0,
+          "title": "Color Kelvin",
+          "type": "number"
+        },
+        "color_rgb": {
+          "default": [
+            1.0,
+            0.98,
+            0.95
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Color Rgb",
+          "type": "array"
+        },
+        "elevation_deg": {
+          "default": 35.0,
+          "maximum": 90.0,
+          "minimum": -10.0,
+          "title": "Elevation Deg",
+          "type": "number"
+        },
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "intensity": {
+          "maximum": 1000000.0,
+          "minimum": 0.0,
+          "title": "Intensity",
+          "type": "number"
+        },
+        "is_portal": {
+          "default": false,
+          "title": "Is Portal",
+          "type": "boolean"
+        },
+        "light_type": {
+          "pattern": "^(sun|area|point|spot|hdri|portal)$",
+          "title": "Light Type",
+          "type": "string"
+        },
+        "lightmix_group": {
+          "default": "Key",
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Lightmix Group",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "size_x_m": {
+          "default": 1.0,
+          "exclusiveMinimum": 0.0,
+          "maximum": 500.0,
+          "title": "Size X M",
+          "type": "number"
+        },
+        "size_y_m": {
+          "default": 1.0,
+          "exclusiveMinimum": 0.0,
+          "maximum": 500.0,
+          "title": "Size Y M",
+          "type": "number"
+        },
+        "spread_deg": {
+          "default": 120.0,
+          "exclusiveMinimum": 1.0,
+          "maximum": 180.0,
+          "title": "Spread Deg",
+          "type": "number"
+        },
+        "unit": {
+          "default": "watts",
+          "pattern": "^(watts|lumens|w_per_sqm|ev|multiplier)$",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "light_type",
+        "engine",
+        "intensity"
+      ],
+      "title": "LightSpec",
+      "type": "object"
+    },
+    "LightingMood": {
+      "description": "Architectural lighting mood presets.",
+      "enum": [
+        "interior_daylight",
+        "interior_dusk",
+        "exterior_golden_hour",
+        "exterior_blue_hour",
+        "aerial_masterplan",
+        "clay_concept",
+        "technical_section"
+      ],
+      "title": "LightingMood",
+      "type": "string"
+    },
+    "RenderEngine": {
+      "description": "Supported physically-based architectural rendering engines.",
+      "enum": [
+        "corona",
+        "cycles"
+      ],
+      "title": "RenderEngine",
+      "type": "string"
+    },
+    "RenderRecipe": {
+      "additionalProperties": false,
+      "description": "Complete engine-specific render recipe loaded from YAML KB.",
+      "properties": {
+        "camera": {
+          "$ref": "#/$defs/CameraSpec"
+        },
+        "denoiser": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Denoiser",
+          "type": "string"
+        },
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "gi_primary": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Gi Primary",
+          "type": "string"
+        },
+        "gi_secondary": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Gi Secondary",
+          "type": "string"
+        },
+        "lights": {
+          "items": {
+            "$ref": "#/$defs/LightSpec"
+          },
+          "minItems": 1,
+          "title": "Lights",
+          "type": "array"
+        },
+        "max_bounces": {
+          "default": 12,
+          "maximum": 64,
+          "minimum": 2,
+          "title": "Max Bounces",
+          "type": "integer"
+        },
+        "max_samples": {
+          "maximum": 32768,
+          "minimum": 16,
+          "title": "Max Samples",
+          "type": "integer"
+        },
+        "mood": {
+          "$ref": "#/$defs/LightingMood"
+        },
+        "noise_limit_pct": {
+          "exclusiveMinimum": 0.1,
+          "maximum": 25.0,
+          "title": "Noise Limit Pct",
+          "type": "number"
+        },
+        "notes": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Notes",
+          "type": "string"
+        },
+        "recipe_id": {
+          "maxLength": 80,
+          "minLength": 3,
+          "pattern": "^[a-z0-9_-]+$",
+          "title": "Recipe Id",
+          "type": "string"
+        },
+        "render_elements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Render Elements",
+          "type": "array"
+        },
+        "resolution_height": {
+          "maximum": 16384,
+          "minimum": 240,
+          "title": "Resolution Height",
+          "type": "integer"
+        },
+        "resolution_width": {
+          "maximum": 16384,
+          "minimum": 320,
+          "title": "Resolution Width",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "tone_mapping": {
+          "$ref": "#/$defs/ToneMappingSpec"
+        }
+      },
+      "required": [
+        "recipe_id",
+        "title",
+        "mood",
+        "engine",
+        "resolution_width",
+        "resolution_height",
+        "noise_limit_pct",
+        "max_samples",
+        "denoiser",
+        "gi_primary",
+        "gi_secondary",
+        "tone_mapping",
+        "lights",
+        "camera"
+      ],
+      "title": "RenderRecipe",
+      "type": "object"
+    },
+    "ToneMappingSpec": {
+      "additionalProperties": false,
+      "description": "Color management and tone-mapping pipeline settings.",
+      "properties": {
+        "color_transform": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Color Transform",
+          "type": "string"
+        },
+        "contrast": {
+          "default": 1.5,
+          "maximum": 10.0,
+          "minimum": -10.0,
+          "title": "Contrast",
+          "type": "number"
+        },
+        "engine": {
+          "$ref": "#/$defs/RenderEngine"
+        },
+        "exposure_ev": {
+          "default": 0.0,
+          "maximum": 10.0,
+          "minimum": -10.0,
+          "title": "Exposure Ev",
+          "type": "number"
+        },
+        "highlight_compression": {
+          "default": 2.0,
+          "maximum": 20.0,
+          "minimum": 1.0,
+          "title": "Highlight Compression",
+          "type": "number"
+        },
+        "look": {
+          "default": "None",
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Look",
+          "type": "string"
+        },
+        "saturation": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": -1.0,
+          "title": "Saturation",
+          "type": "number"
+        },
+        "white_balance_kelvin": {
+          "default": 6500.0,
+          "maximum": 12000.0,
+          "minimum": 2000.0,
+          "title": "White Balance Kelvin",
+          "type": "number"
+        }
+      },
+      "required": [
+        "engine",
+        "color_transform"
+      ],
+      "title": "ToneMappingSpec",
+      "type": "object"
+    }
+  },
+  "$id": "https://architect-master.local/schemas/render_recipes_kb.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "YAML Knowledge Base document containing Corona and Cycles render recipes.",
+  "properties": {
+    "description": {
+      "maxLength": 600,
+      "minLength": 5,
+      "title": "Description",
+      "type": "string"
+    },
+    "recipes": {
+      "items": {
+        "$ref": "#/$defs/RenderRecipe"
+      },
+      "minItems": 1,
+      "title": "Recipes",
+      "type": "array"
+    },
+    "schema_version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "description",
+    "recipes"
+  ],
+  "title": "RenderRecipesKB",
+  "type": "object"
+}

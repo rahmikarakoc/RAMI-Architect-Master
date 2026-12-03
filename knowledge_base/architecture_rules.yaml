@@ -1,0 +1,134 @@
+schema_version: "1.0.0"
+domain: "architecture_and_technical"
+description: "Mimari, yapı fiziği, yangın güvenliği, erişilebilirlik ve MEP koordinasyon kuralları (TS 825, BYKHY, TS 9111, TBDY 2018 referanslı)."
+rules:
+  - rule_id: "ARC-001"
+    discipline: "technical"
+    title: "Dış duvar ısıl geçirgenlik katsayısı (U değeri) sınırını aşıyor"
+    severity: "high"
+    metric: "wall_u_value"
+    operator: "<="
+    threshold: 0.40
+    unit: "W/m²K"
+    description: "Dış duvar U değeri güncel enerji performansı (TS 825 / nZEB) sınırının üzerinde."
+    recommendation: "Dıştan sürekli taşyünü veya grafen katkılı EPS mantolama kalınlığını artırarak U <= 0.30 W/m²K hedefine inin."
+    standard_ref: "TS 825 / BEP-TR"
+    applicable_typologies: []
+
+  - rule_id: "ARC-002"
+    discipline: "technical"
+    title: "Çatı ısıl geçirgenlik katsayısı (U değeri) yüksek"
+    severity: "high"
+    metric: "roof_u_value"
+    operator: "<="
+    threshold: 0.28
+    unit: "W/m²K"
+    description: "Çatı kabuğundan ısı kaybı ve yaz ısıl kazancı sınırı aşılıyor."
+    recommendation: "Ters çatı veya sıcak çatı kesitinde en az 140-160 mm yüksek yoğunluklu XPS/PIR ısı yalıtımı uygulayın."
+    standard_ref: "TS 825"
+    applicable_typologies: []
+
+  - rule_id: "ARC-003"
+    discipline: "technical"
+    title: "Doğrama cam U değeri yetersiz"
+    severity: "medium"
+    metric: "glazing_u_value"
+    operator: "<="
+    threshold: 1.60
+    unit: "W/m²K"
+    description: "Cephe camlaması düşük performanslı; yoğuşma ve enerji kaybı riski taşıyor."
+    recommendation: "Isı bariyerli alüminyum/ahşap doğrama ile Low-E argon dolgulu çift veya üçlü cam (Ug <= 1.1) kullanın."
+    standard_ref: "TS 825"
+    applicable_typologies: []
+
+  - rule_id: "ARC-004"
+    discipline: "technical"
+    title: "Pencere/Duvar oranı (WWR) optimum aralık dışında"
+    severity: "medium"
+    metric: "window_to_wall_ratio"
+    operator: "between"
+    threshold: 0.18
+    threshold_max: 0.55
+    unit: "oran"
+    description: "Aşırı düşük WWR gün ışığını kısıtlar, aşırı yüksek WWR soğutma yükünü ve kamaşmayı artırır."
+    recommendation: "Cephe saydamlık oranını %25-%45 bandında tutun veya hareketli güneş kırıcı / derin saçak entegre edin."
+    standard_ref: "ASHRAE 90.1 / TS 825"
+    applicable_typologies: []
+
+  - rule_id: "ARC-005"
+    discipline: "technical"
+    title: "Maksimum yangın kaçış mesafesi aşıldı"
+    severity: "critical"
+    metric: "max_egress_distance_m"
+    operator: "<="
+    threshold: 30.0
+    unit: "m"
+    description: "Tek yön veya çift yön tahliye mesafesi yangın yönetmeliği üst sınırını aşıyor."
+    recommendation: "İlave korunumlu kaçış merdiveni ekleyin veya koridor planlamasını revize ederek mesafeyi 30 m altına düşürün."
+    standard_ref: "BYKHY Madde 33"
+    applicable_typologies: []
+
+  - rule_id: "ARC-006"
+    discipline: "technical"
+    title: "Koridor net genişliği yönetmelik sınırının altında"
+    severity: "high"
+    metric: "corridor_clear_width_m"
+    operator: ">="
+    threshold: 1.20
+    unit: "m"
+    description: "Tahliye ve engelli geçişi için koridor net genişliği yetersiz."
+    recommendation: "Bitmiş yüzeyler arası koridor genişliğini en az 1.20 m (tercihen 1.40 m) olacak şekilde genişletin."
+    standard_ref: "BYKHY / TS 9111"
+    applicable_typologies: []
+
+  - rule_id: "ARC-007"
+    discipline: "technical"
+    title: "Engelli rampa eğimi sınırın üzerinde"
+    severity: "high"
+    metric: "ramp_slope_pct"
+    operator: "<="
+    threshold: 8.0
+    unit: "%"
+    description: "Rampa eğimi %8'i aşıyor; tekerlekli sandalye erişimi güvenli değil."
+    recommendation: "Rampa eğimini %6-%8 aralığına çekin ve her 9 m yatayda 1.50 m dinlenme sahanlığı ekleyin."
+    standard_ref: "TS 9111"
+    applicable_typologies: []
+
+  - rule_id: "ARC-008"
+    discipline: "technical"
+    title: "Tekerlekli sandalye dönüş çapı yetersiz"
+    severity: "high"
+    metric: "wheelchair_turning_diameter_m"
+    operator: ">="
+    threshold: 1.50
+    unit: "m"
+    description: "Hol ve erişilebilir ıslak hacimlerde 1.50 m serbest dönüş dairesi sağlanmıyor."
+    recommendation: "Giriş holü, koridor dönüşleri ve engelli WC yerleşiminde 150 cm net dönüş çapı ayırın."
+    standard_ref: "TS 9111"
+    applicable_typologies: []
+
+  - rule_id: "ARC-009"
+    discipline: "technical"
+    title: "MEP asma tavan plenum boşluğu yetersiz"
+    severity: "medium"
+    metric: "ceiling_plenum_mm"
+    operator: ">="
+    threshold: 250.0
+    unit: "mm"
+    description: "HVAC kanalları, sprinkler ve aydınlatma armatürleri için tavan boşluğu sıkışık."
+    recommendation: "Kat yüksekliğini koruyarak ana koridorlarda en az 300-350 mm MEP plenum boşluğu planlayın."
+    standard_ref: "ASHRAE / MEP Koordinasyon"
+    applicable_typologies: []
+
+  - rule_id: "ARC-010"
+    discipline: "technical"
+    title: "Yangın durdurucu (fire-stopping) detayları eksik"
+    severity: "critical"
+    metric: "fire_stopping_detailed"
+    operator: "=="
+    threshold: true
+    unit: ""
+    description: "Tesisat şaftı ve kat geçişlerinde yangın yalıtım bariyeri detaylandırılmamış."
+    recommendation: "Tüm dikey şaft ve döşeme geçişlerinde EI120 yangın durdurucu harç ve kelepçe detaylarını paftaya işleyin."
+    standard_ref: "BYKHY"
+    applicable_typologies: []
