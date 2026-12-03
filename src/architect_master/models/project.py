@@ -36,6 +36,7 @@ class RoomSpec(BaseModel):
     acoustic_rt60_s: float = Field(default=0.6, gt=0.05, le=10.0)
     illuminance_lux: float = Field(default=250.0, ge=0.0, le=10_000.0)
     has_natural_ventilation: bool = True
+    is_double_height: bool = False
     lighting_layers: list[str] = Field(default_factory=lambda: ["ambient", "task"])
     primary_materials: list[str] = Field(default_factory=list)
     storage_ratio_pct: float = Field(default=8.0, ge=0.0, le=60.0)

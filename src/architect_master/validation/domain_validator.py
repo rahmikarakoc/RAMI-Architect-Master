@@ -59,9 +59,9 @@ def validate_project_domain(project: ProjectInput) -> list[Finding]:
         )
 
     for room in project.rooms:
-        max_clear_height = project.floor_to_floor_height_m - (
-            project.structure.slab_thickness_mm / 1000.0
-        )
+        slab_m = project.structure.slab_thickness_mm / 1000.0
+        span_floors = 2 if (room.is_double_height and project.floors >= 2) else 1
+        max_clear_height = (project.floor_to_floor_height_m * span_floors) - slab_m
         if room.ceiling_height_m > max_clear_height + 0.01 and project.floors > 1:
             findings.append(
                 Finding(

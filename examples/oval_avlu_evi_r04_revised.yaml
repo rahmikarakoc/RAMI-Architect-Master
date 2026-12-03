@@ -1,0 +1,139 @@
+project_id: "oval_avlu_evi_r04"
+name: "Oval Avlu Evi — R04 Uygulama Revizyonu (Denetim Düzeltmeli)"
+location: "Bodrum, Muğla, Türkiye (Güney-Güneybatı Bahçe Yönlenmesi)"
+climate_zone: "ts825_bolge_1"
+typology: "villa"
+gross_area_sqm: 196.0
+net_area_sqm: 158.0
+floors: 2
+floor_to_floor_height_m: 3.50
+orientation_deg: 185.0
+rooms:
+  - name: "Z01-Z02 Giriş ve Oval Mutfak (Çift Yükseklik + Akustik Galeri)"
+    function: "kitchen_atrium"
+    area_sqm: 72.0
+    ceiling_height_m: 6.45
+    window_area_sqm: 44.0
+    circulation_clearance_m: 1.25
+    daylight_factor_pct: 5.2
+    acoustic_rt60_s: 0.58
+    illuminance_lux: 380.0
+    has_natural_ventilation: true
+    is_double_height: true
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["architectural_concrete", "warm_oak_parquet", "low_iron_glass"]
+    storage_ratio_pct: 10.0
+  - name: "Z03 Yatak Odası (Sol Kanat)"
+    function: "bedroom"
+    area_sqm: 23.66
+    ceiling_height_m: 2.95
+    window_area_sqm: 11.17
+    circulation_clearance_m: 1.15
+    daylight_factor_pct: 4.1
+    acoustic_rt60_s: 0.52
+    illuminance_lux: 240.0
+    has_natural_ventilation: true
+    is_double_height: false
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["architectural_concrete", "warm_oak_parquet", "boucle_fabric_ivory"]
+    storage_ratio_pct: 9.0
+  - name: "Z04 Banyo (Sol Kanat — Mekanik Egzoz + 92 cm K02)"
+    function: "bathroom"
+    area_sqm: 6.8
+    ceiling_height_m: 2.80
+    window_area_sqm: 1.2
+    circulation_clearance_m: 0.95
+    daylight_factor_pct: 2.0
+    acoustic_rt60_s: 0.62
+    illuminance_lux: 300.0
+    has_natural_ventilation: true
+    is_double_height: false
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["travertine_honed", "architectural_concrete"]
+    storage_ratio_pct: 8.5
+  - name: "Z05 Giyinme Odası (600 mm F07 Dolap + 90 cm K04)"
+    function: "dressing"
+    area_sqm: 7.4
+    ceiling_height_m: 2.80
+    window_area_sqm: 1.0
+    circulation_clearance_m: 0.95
+    daylight_factor_pct: 1.9
+    acoustic_rt60_s: 0.52
+    illuminance_lux: 320.0
+    has_natural_ventilation: true
+    is_double_height: false
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["warm_oak_parquet", "architectural_concrete"]
+    storage_ratio_pct: 22.0
+  - name: "Z06 Salon (Sağ Kanat — 2.95 m Tavan + Akustik Ahşap)"
+    function: "living"
+    area_sqm: 48.0
+    ceiling_height_m: 2.95
+    window_area_sqm: 18.8
+    circulation_clearance_m: 1.35
+    daylight_factor_pct: 4.4
+    acoustic_rt60_s: 0.54
+    illuminance_lux: 290.0
+    has_natural_ventilation: true
+    is_double_height: false
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["architectural_concrete", "warm_oak_parquet", "boucle_fabric_ivory"]
+    storage_ratio_pct: 9.0
+structure:
+  system: "TBDY 2018 onaylı betonarme halka kiriş + 380 mm çift cidarlı sandviç duvar + çelik kavisli M01 merdiven"
+  max_span_m: 9.6
+  grid_regularity_score: 0.86
+  seismic_zone_compliant: true
+  slab_thickness_mm: 300.0
+  concrete_cover_mm: 40.0
+envelope:
+  wall_u_value: 0.28
+  roof_u_value: 0.22
+  glazing_u_value: 1.20
+  window_to_wall_ratio: 0.44
+  shading_factor: 0.72
+  thermal_bridge_detailed: true
+  waterproofing_continuous: true
+mep:
+  ceiling_plenum_mm: 320.0
+  wet_areas_stacked: true
+  shaft_coordination_verified: true
+  hvac_system: "VRF + Isı Geri Kazanımlı Havalandırma + Ada İçi Downdraft + Havuz Mekanik Dairesi"
+  clash_count: 0
+safety:
+  max_egress_distance_m: 18.0
+  corridor_clear_width_m: 1.25
+  stair_clear_width_m: 1.22
+  door_clear_width_m: 0.92
+  ramp_slope_pct: 6.0
+  wheelchair_turning_diameter_m: 1.55
+  fire_stopping_detailed: true
+construction:
+  expansion_joint_spacing_m: 30.0
+  building_max_length_m: 26.58
+  detail_completeness_pct: 92.0
+  wet_zone_membrane_layers: 2
+  drainage_slope_pct: 2.0
+  prefabrication_ratio_pct: 35.0
+  site_logistics_planned: true
+  material_lead_time_risk: "low"
+visualization:
+  primary_engine: "corona"
+  secondary_engine: "cycles"
+  target_moods:
+    - "exterior_golden_hour"
+    - "interior_daylight"
+    - "exterior_blue_hour"
+    - "clay_concept"
+    - "technical_section"
+  resolution_preset: "client"
+  language: "tr"
+  materials_in_scene:
+    - "architectural_concrete"
+    - "warm_oak_parquet"
+    - "low_iron_glass"
+    - "boucle_fabric_ivory"
+    - "brushed_brass"
+    - "travertine_honed"
+asset_paths: []
+design_notes: "R04 Revizyonu: +3.50 teras kotu (M01 20x175mm, 1220mm kol eni, K05 >=2.25m baş mesafesi), 380mm yalıtımlı brüt sandviç D01 duvar (U=0.28), C01 g<=0.28 cam çatı + motorlu güneş kırıcı + tepe havalandırma, akustik meşe çıtalı galeri (RT60=0.58s), 600mm F07 dolap, 92cm K02/K04, 300mm döşeme + halka kiriş + EI120 yangın durdurucu + havuz makine dairesi."

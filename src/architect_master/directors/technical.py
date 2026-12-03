@@ -103,16 +103,18 @@ class TechnicalDirector(BaseDirector):
             )
 
         if climate_profile is not None:
+            zone_prefix = (
+                climate_profile.label
+                if climate_profile.label.upper().startswith("TS 825")
+                else f"TS 825 {climate_profile.label}"
+            )
             if project.envelope.wall_u_value > climate_profile.wall_u_max:
                 findings.append(
                     Finding(
                         rule_id="CLIM-001",
                         discipline=Discipline.TECHNICAL,
                         severity=Severity.HIGH,
-                        title=(
-                            f"TS 825 {climate_profile.label}: "
-                            "Dış duvar U değeri bölgesel sınırı aşıyor"
-                        ),
+                        title=f"{zone_prefix}: Dış duvar U değeri bölgesel sınırı aşıyor",
                         description=(
                             f"{climate_profile.label} için maksimum duvar U değeri "
                             f"{climate_profile.wall_u_max:.2f} W/m²K iken projede "
@@ -134,9 +136,7 @@ class TechnicalDirector(BaseDirector):
                         rule_id="CLIM-002",
                         discipline=Discipline.TECHNICAL,
                         severity=Severity.HIGH,
-                        title=(
-                            f"TS 825 {climate_profile.label}: Çatı U değeri bölgesel sınırı aşıyor"
-                        ),
+                        title=f"{zone_prefix}: Çatı U değeri bölgesel sınırı aşıyor",
                         description=(
                             f"{climate_profile.label} için çatı U sınırı "
                             f"{climate_profile.roof_u_max:.2f} W/m²K; mevcut değer "
@@ -156,10 +156,7 @@ class TechnicalDirector(BaseDirector):
                         rule_id="CLIM-003",
                         discipline=Discipline.TECHNICAL,
                         severity=Severity.MEDIUM,
-                        title=(
-                            f"TS 825 {climate_profile.label}: "
-                            "Cam U değeri bölgesel hedefin üzerinde"
-                        ),
+                        title=f"{zone_prefix}: Cam U değeri bölgesel hedefin üzerinde",
                         description=(
                             f"Bölgesel cam U hedefi {climate_profile.glazing_u_max:.2f} W/m²K; "
                             f"mevcut değer {project.envelope.glazing_u_value:.2f} W/m²K."
@@ -178,10 +175,7 @@ class TechnicalDirector(BaseDirector):
                         rule_id="CLIM-004",
                         discipline=Discipline.TECHNICAL,
                         severity=Severity.MEDIUM,
-                        title=(
-                            f"TS 825 {climate_profile.label}: "
-                            "Güneş kırıcı / gölgeleme katsayısı yetersiz"
-                        ),
+                        title=f"{zone_prefix}: Güneş kırıcı / gölgeleme katsayısı yetersiz",
                         description=(
                             f"Gölgeleme faktörü {project.envelope.shading_factor:.2f}, "
                             f"bölge minimumu {climate_profile.min_shading_factor:.2f} altında."

@@ -220,6 +220,9 @@ def test_ts825_climate_zones_differentiate_zone1_vs_zone4(
     }
     assert clim_ids_1 == set()
     assert {"CLIM-001", "CLIM-002", "CLIM-003"}.issubset(clim_ids_4)
+    for rep in rep4.director_reports.values():
+        for finding in rep.findings:
+            assert "TS 825 TS 825" not in finding.title
 
 
 @pytest.mark.unit

@@ -1,0 +1,134 @@
+project_id: "oval_avlu_evi_r03"
+name: "Oval Avlu Evi — R03 Ön Proje (15 Pafta Denetimi)"
+location: "Akdeniz / Ege Kıyı Bölgesi (Arsa yönü P-01'de belirtilmemiş)"
+climate_zone: "ts825_bolge_1"
+typology: "villa"
+gross_area_sqm: 182.0
+net_area_sqm: 150.0
+floors: 2
+floor_to_floor_height_m: 3.15
+orientation_deg: 180.0
+rooms:
+  - name: "Z01-Z02 Giriş ve Oval Mutfak (Çift Yükseklik)"
+    function: "kitchen_atrium"
+    area_sqm: 72.0
+    ceiling_height_m: 6.25
+    window_area_sqm: 48.3
+    circulation_clearance_m: 1.10
+    daylight_factor_pct: 8.5
+    acoustic_rt60_s: 1.55
+    illuminance_lux: 450.0
+    has_natural_ventilation: true
+    is_double_height: true
+    lighting_layers: ["ambient", "accent"]
+    primary_materials: ["architectural_concrete", "warm_oak_parquet", "low_iron_glass"]
+    storage_ratio_pct: 6.5
+  - name: "Z03 Yatak Odası (Sol Kanat)"
+    function: "bedroom"
+    area_sqm: 23.66
+    ceiling_height_m: 2.75
+    window_area_sqm: 11.17
+    circulation_clearance_m: 1.15
+    daylight_factor_pct: 4.4
+    acoustic_rt60_s: 0.62
+    illuminance_lux: 240.0
+    has_natural_ventilation: true
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["architectural_concrete", "warm_oak_parquet", "boucle_fabric_ivory"]
+    storage_ratio_pct: 7.5
+  - name: "Z04 Banyo (Sol Kanat)"
+    function: "bathroom"
+    area_sqm: 6.5
+    ceiling_height_m: 2.65
+    window_area_sqm: 0.0
+    circulation_clearance_m: 0.88
+    daylight_factor_pct: 0.0
+    acoustic_rt60_s: 0.95
+    illuminance_lux: 260.0
+    has_natural_ventilation: false
+    lighting_layers: ["ambient", "task"]
+    primary_materials: ["travertine_honed", "architectural_concrete"]
+    storage_ratio_pct: 6.0
+  - name: "Z05 Giyinme Odası (Sol Kanat)"
+    function: "dressing"
+    area_sqm: 6.8
+    ceiling_height_m: 2.65
+    window_area_sqm: 0.0
+    circulation_clearance_m: 0.82
+    daylight_factor_pct: 0.0
+    acoustic_rt60_s: 0.58
+    illuminance_lux: 220.0
+    has_natural_ventilation: false
+    lighting_layers: ["ambient"]
+    primary_materials: ["warm_oak_parquet", "architectural_concrete"]
+    storage_ratio_pct: 18.0
+  - name: "Z06 Salon (Sağ Kanat)"
+    function: "living"
+    area_sqm: 53.0
+    ceiling_height_m: 2.75
+    window_area_sqm: 20.30
+    circulation_clearance_m: 1.35
+    daylight_factor_pct: 5.2
+    acoustic_rt60_s: 1.05
+    illuminance_lux: 280.0
+    has_natural_ventilation: true
+    lighting_layers: ["ambient", "accent"]
+    primary_materials: ["architectural_concrete", "warm_oak_parquet", "boucle_fabric_ivory"]
+    storage_ratio_pct: 5.0
+structure:
+  system: "Brüt betonarme halka kiriş + D01 250 mm zarf + çelik/betonarme kavisli M01 merdiven (statik hesap bekliyor)"
+  max_span_m: 9.6
+  grid_regularity_score: 0.65
+  seismic_zone_compliant: false
+  slab_thickness_mm: 240.0
+  concrete_cover_mm: 35.0
+envelope:
+  wall_u_value: 0.72
+  roof_u_value: 0.36
+  glazing_u_value: 1.55
+  window_to_wall_ratio: 0.62
+  shading_factor: 0.25
+  thermal_bridge_detailed: false
+  waterproofing_continuous: true
+mep:
+  ceiling_plenum_mm: 180.0
+  wet_areas_stacked: true
+  shaft_coordination_verified: false
+  hvac_system: "Henüz koordine edilmedi (A-401: MEP + havuz tesisatı ön proje aşamasında)"
+  clash_count: 3
+safety:
+  max_egress_distance_m: 18.0
+  corridor_clear_width_m: 1.10
+  stair_clear_width_m: 1.16
+  door_clear_width_m: 0.82
+  ramp_slope_pct: 6.0
+  wheelchair_turning_diameter_m: 1.35
+  fire_stopping_detailed: false
+construction:
+  expansion_joint_spacing_m: 30.0
+  building_max_length_m: 26.58
+  detail_completeness_pct: 68.0
+  wet_zone_membrane_layers: 2
+  drainage_slope_pct: 2.0
+  prefabrication_ratio_pct: 30.0
+  site_logistics_planned: false
+  material_lead_time_risk: "high"
+visualization:
+  primary_engine: "corona"
+  secondary_engine: "cycles"
+  target_moods:
+    - "exterior_golden_hour"
+    - "interior_daylight"
+    - "exterior_blue_hour"
+    - "clay_concept"
+    - "technical_section"
+  resolution_preset: "client"
+  language: "tr"
+  materials_in_scene:
+    - "architectural_concrete"
+    - "warm_oak_parquet"
+    - "low_iron_glass"
+    - "boucle_fabric_ivory"
+    - "brushed_brass"
+asset_paths: []
+design_notes: "R03 Ön Proje 15 pafta (P-01..P-02, A-101..A-501, F-101..F-301): 182 m² brüt oturum, 9.6x10.8 m cam çatılı oval mutfak (+6.55), 30° açılan sol yatak ve sağ salon kanatları (+3.15), 45 m² havuz (H01)."

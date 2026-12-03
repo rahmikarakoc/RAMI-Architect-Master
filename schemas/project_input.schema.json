@@ -246,6 +246,11 @@
           "title": "Illuminance Lux",
           "type": "number"
         },
+        "is_double_height": {
+          "default": false,
+          "title": "Is Double Height",
+          "type": "boolean"
+        },
         "lighting_layers": {
           "items": {
             "type": "string"

@@ -149,3 +149,14 @@ def test_domain_validator_flags_flawed_project(
     findings = validate_project_domain(flawed_project)
     rule_ids = {f.rule_id for f in findings}
     assert {"DOM-001", "DOM-002", "DOM-003", "DOM-004"}.issubset(rule_ids)
+
+
+@pytest.mark.unit
+def test_domain_validator_allows_double_height_atrium(
+    sample_project: ProjectInput,
+) -> None:
+    atrium_room = sample_project.rooms[0].model_copy(
+        update={"ceiling_height_m": 6.4, "is_double_height": True}
+    )
+    proj = sample_project.model_copy(update={"rooms": [atrium_room, sample_project.rooms[1]]})
+    assert validate_project_domain(proj) == []
