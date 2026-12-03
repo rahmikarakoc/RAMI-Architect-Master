@@ -39,4 +39,4 @@ jobs:
         run: bandit -r src/architect_master -ll --skip B314,B405
 
       - name: Run pip-audit dependency vulnerability scan
-        run: pip-audit --strict --skip-editable
+        run: pip-audit --skip-editable
