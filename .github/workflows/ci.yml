@@ -20,10 +20,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
           cache: "pip"
@@ -66,10 +66,10 @@ jobs:
             python-version: "3.13"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
@@ -92,23 +92,26 @@ jobs:
 
       - name: Upload shard test & coverage artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: reports-${{ matrix.os }}-py${{ matrix.python-version }}-${{ matrix.shard }}
           path: artifacts/
           retention-days: 14
 
   merge-and-quality-gate:
-    name: Coverage Merge, JUnit Merge & Quality Gate
+    name: Coverage Merge, JUnit Merge, MCP Plan & Quality Gate
     needs: test-shards
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
           cache: "pip"
@@ -119,7 +122,7 @@ jobs:
           python -m pip install -e .
 
       - name: Download all shard reports
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: downloaded-reports
           pattern: reports-*
@@ -135,14 +138,19 @@ jobs:
           architect-master merge-junit downloaded-reports/junit-*.xml \
             --output merged/junit-merged.xml
 
-      - name: Run sample project audit
+      - name: Run sample project audit and compile live MCP dispatch plan
         run: |
           architect-master analyze examples/oval_avlu_evi_project.yaml \
             --kb-dir knowledge_base \
             --schemas-dir schemas \
             --out-dir merged/sample_audit
+          architect-master mcp-plan \
+            merged/sample_audit/oval_avlu_evi_v1_audit_report.json \
+            --target all \
+            --output merged/sample_audit/mcp_dispatch_plan.json
 
       - name: Evaluate Production Quality Gate
+        id: quality_gate
         run: |
           architect-master quality-gate \
             --policy knowledge_base/quality_gate_policy.yaml \
@@ -154,9 +162,49 @@ jobs:
             --summary-md "$GITHUB_STEP_SUMMARY" \
             --report-json merged/quality-gate-verdict.json
 
+      - name: Render Pull Request Quality Gate comment
+        if: always() && hashFiles('merged/quality-gate-verdict.json') != ''
+        run: |
+          architect-master pr-comment \
+            --verdict merged/quality-gate-verdict.json \
+            --audit-report merged/sample_audit/oval_avlu_evi_v1_audit_report.json \
+            --output merged/pr-comment.md
+
+      - name: Post or update PR Quality Gate comment
+        if: always() && github.event_name == 'pull_request' && hashFiles('merged/pr-comment.md') != ''
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('merged/pr-comment.md', 'utf8');
+            const marker = '<!-- architect-master-quality-gate -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
+
       - name: Upload merged reports & verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: quality-gate-bundle
           path: merged/

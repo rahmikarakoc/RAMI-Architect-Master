@@ -68,7 +68,7 @@ def test_rule_between_operator_validation() -> None:
 @pytest.mark.unit
 def test_schema_generation_and_sync_check(tmp_path: Path) -> None:
     written = generate_all_schemas(tmp_path)
-    assert len(written) == 8
+    assert len(written) == 9
     assert verify_schemas_in_sync(tmp_path) == []
 
     # Introduce drift and verify detection

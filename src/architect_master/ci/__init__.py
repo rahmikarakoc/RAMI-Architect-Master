@@ -13,6 +13,7 @@ from architect_master.ci.junit_merge import (
     merge_junit_files,
     read_junit_summary,
 )
+from architect_master.ci.pr_comment import PR_COMMENT_MARKER, render_pr_comment
 from architect_master.ci.quality_gate import (
     GateCheckResult,
     QualityGateResult,
@@ -20,6 +21,7 @@ from architect_master.ci.quality_gate import (
 )
 
 __all__ = [
+    "PR_COMMENT_MARKER",
     "CoverageSummary",
     "GateCheckResult",
     "JUnitSummary",
@@ -30,4 +32,5 @@ __all__ = [
     "normalize_source_path",
     "read_cobertura_summary",
     "read_junit_summary",
+    "render_pr_comment",
 ]

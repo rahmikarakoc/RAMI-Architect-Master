@@ -10,14 +10,21 @@ from typing import TYPE_CHECKING
 
 import yaml
 
-from architect_master.ci import evaluate_quality_gate, merge_cobertura_files, merge_junit_files
+from architect_master.ci import (
+    evaluate_quality_gate,
+    merge_cobertura_files,
+    merge_junit_files,
+    render_pr_comment,
+)
 from architect_master.converters import corona_to_cycles_material, cycles_to_corona_material
 from architect_master.engines import ChiefArchitectEngine
 from architect_master.ingestion import build_project_from_assets
+from architect_master.mcp_bridge import MCPTarget, build_mcp_dispatch_plan
 from architect_master.models import (
     BuildingTypology,
     CoronaPhysicalMaterial,
     CyclesPrincipledMaterial,
+    MasterAuditReport,
     ProjectInput,
     QualityGatePolicy,
 )
@@ -177,6 +184,40 @@ def _cmd_quality_gate(args: argparse.Namespace) -> int:
     return 0 if result.passed else 1
 
 
+def _cmd_mcp_plan(args: argparse.Namespace) -> int:
+    report = MasterAuditReport.model_validate_json(
+        Path(args.audit_report).read_text(encoding="utf-8")
+    )
+    plan = build_mcp_dispatch_plan(report, target=MCPTarget(args.target))
+    out_path = Path(args.output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(plan.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(
+        f"[OK] Compiled MCP dispatch plan ({len(plan.calls)} calls, target={plan.target.value}) "
+        f"-> {out_path}"
+    )
+    return 0
+
+
+def _cmd_pr_comment(args: argparse.Namespace) -> int:
+    verdict = json.loads(Path(args.verdict).read_text(encoding="utf-8"))
+    report = (
+        MasterAuditReport.model_validate_json(Path(args.audit_report).read_text(encoding="utf-8"))
+        if args.audit_report
+        else None
+    )
+    body = render_pr_comment(
+        verdict,
+        report,
+        base_line_coverage_pct=args.base_coverage,
+    )
+    out_path = Path(args.output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(body, encoding="utf-8")
+    print(f"[OK] Rendered PR comment Markdown -> {out_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level CLI argument parser."""
     parser = argparse.ArgumentParser(
@@ -253,6 +294,30 @@ def build_parser() -> argparse.ArgumentParser:
     p_qg.add_argument("--summary-md", default=None, help="Append Markdown summary to this file")
     p_qg.add_argument("--report-json", default=None, help="Write JSON verdict to this file")
     p_qg.set_defaults(func=_cmd_quality_gate)
+
+    p_mcp = sub.add_parser(
+        "mcp-plan",
+        help="Compile live 3ds Max / Blender / Arch-Render MCP dispatch plan from an audit report",
+    )
+    p_mcp.add_argument("audit_report", help="Path to MasterAuditReport JSON file")
+    p_mcp.add_argument(
+        "--target",
+        default="all",
+        choices=[t.value for t in MCPTarget],
+        help="Target MCP server group",
+    )
+    p_mcp.add_argument("--output", required=True, help="Output MCP dispatch JSON file")
+    p_mcp.set_defaults(func=_cmd_mcp_plan)
+
+    p_pr = sub.add_parser(
+        "pr-comment",
+        help="Render an idempotent GitHub Pull Request Quality Gate & Score Markdown comment",
+    )
+    p_pr.add_argument("--verdict", required=True, help="Quality Gate verdict JSON path")
+    p_pr.add_argument("--audit-report", default=None, help="Optional MasterAuditReport JSON path")
+    p_pr.add_argument("--base-coverage", type=float, default=None, help="Optional base line cov %")
+    p_pr.add_argument("--output", required=True, help="Output Markdown comment path")
+    p_pr.set_defaults(func=_cmd_pr_comment)
 
     return parser
 

@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "MCPTarget": {
+      "description": "Supported live MCP execution targets.",
+      "enum": [
+        "3dsmax",
+        "blender",
+        "arch-render",
+        "all"
+      ],
+      "title": "MCPTarget",
+      "type": "string"
+    },
+    "MCPToolCall": {
+      "additionalProperties": false,
+      "description": "Single verified MCP server tool invocation specification.",
+      "properties": {
+        "arguments": {
+          "additionalProperties": true,
+          "title": "Arguments",
+          "type": "object"
+        },
+        "description": {
+          "maxLength": 400,
+          "minLength": 5,
+          "title": "Description",
+          "type": "string"
+        },
+        "dry_run_safe": {
+          "default": true,
+          "title": "Dry Run Safe",
+          "type": "boolean"
+        },
+        "server": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Server",
+          "type": "string"
+        },
+        "sha256_payload": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Sha256 Payload",
+          "type": "string"
+        },
+        "step_id": {
+          "maxLength": 60,
+          "minLength": 2,
+          "title": "Step Id",
+          "type": "string"
+        },
+        "tool": {
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step_id",
+        "server",
+        "tool",
+        "description",
+        "sha256_payload"
+      ],
+      "title": "MCPToolCall",
+      "type": "object"
+    }
+  },
+  "$id": "https://architect-master.local/schemas/mcp_dispatch_plan.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Ordered, safety-checked MCP execution plan compiled from a MasterAuditReport.",
+  "properties": {
+    "calls": {
+      "items": {
+        "$ref": "#/$defs/MCPToolCall"
+      },
+      "title": "Calls",
+      "type": "array"
+    },
+    "preflight_checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Preflight Checks",
+      "type": "array"
+    },
+    "project_id": {
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "project_name": {
+      "maxLength": 160,
+      "minLength": 2,
+      "title": "Project Name",
+      "type": "string"
+    },
+    "safety_notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Safety Notes",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "1.2.0",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/$defs/MCPTarget"
+    }
+  },
+  "required": [
+    "project_id",
+    "project_name",
+    "target"
+  ],
+  "title": "MCPDispatchPlan",
+  "type": "object"
+}

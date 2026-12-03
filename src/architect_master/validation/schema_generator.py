@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
+from architect_master.mcp_bridge import MCPDispatchPlan
 from architect_master.models import (
     ClimateZonesKB,
     MasterAuditReport,
@@ -32,6 +33,7 @@ SCHEMA_REGISTRY: dict[str, type[BaseModel]] = {
     "climate_zones_kb.schema.json": ClimateZonesKB,
     "quality_gate_policy.schema.json": QualityGatePolicy,
     "audit_report.schema.json": MasterAuditReport,
+    "mcp_dispatch_plan.schema.json": MCPDispatchPlan,
 }
 
 

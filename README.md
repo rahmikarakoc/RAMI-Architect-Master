@@ -1,6 +1,6 @@
-# Architect-Master v1.1
+# Architect-Master v1.2
 
-**Architect-Master v1.1**, mimari ve iç mimari projeleri **PDF / DWG / DXF / IFC / Görsel** girdileriyle analiz eden, derin BIM/CAD çıkarımıyla doğrudan `ProjectInput` YAML üreten, **TS 825 (1.–4. İklim Bölgeleri)** ve tipoloji bazlı ağırlık profilleriyle 8 uzman direktör bakış açısıyla denetleyen, **Chaos Corona (3ds Max)** ve **Blender 4.x Cycles** için çift yönlü malzeme/ışık/kamera dönüşümü ve çalışabilir render betikleri (`.ms` / `.py`) üreten, **YAML Knowledge Base + Draft 2020-12 JSON Schema + Coverage Merge + JUnit Merge + Quality Gate + GitHub Actions** altyapısına sahip production-ready Python 3.11+ sistemidir.
+**Architect-Master v1.2**, mimari ve iç mimari projeleri **PDF / DWG / DXF / IFC / Görsel** girdileriyle analiz eden, derin BIM/CAD çıkarımıyla doğrudan `ProjectInput` YAML üreten, **TS 825 (1.–4. İklim Bölgeleri)** ve tipoloji bazlı ağırlık profilleriyle 8 uzman direktör bakış açısıyla denetleyen, **Chaos Corona (3ds Max)** ve **Blender 4.x Cycles** için çift yönlü dönüşüm, çalışabilir betik (`.ms` / `.py`) ve güvenlik doğrulamalı **Canlı MCP Köprü Planları (`3dsmax-mcp`, `blender`, `arch-render`)** üreten, **SHA-Sabitli GitHub Actions + Otomatik PR Skor/Coverage Botu + Quality Gate** altyapısına sahip production-ready Python 3.11+ sistemidir.
 
 ## Hızlı Başlangıç
 
