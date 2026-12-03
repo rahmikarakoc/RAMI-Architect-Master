@@ -445,3 +445,112 @@ recipes:
       - "CGeometry_ZDepth"
       - "CMasking_WireColor"
     notes: "45° izometrik yaklaşım ile kütle, çatı ve peyzaj sürekliliğini netleştirir."
+
+  - recipe_id: "corona_clay_concept"
+    title: "Corona — Maket / Beyaz Kil Konsept Etüdü (Clay Override)"
+    mood: "clay_concept"
+    engine: "corona"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 2.5
+    max_samples: 90
+    denoiser: "Corona High Quality"
+    gi_primary: "Path Tracing"
+    gi_secondary: "UHD Cache"
+    max_bounces: 8
+    tone_mapping:
+      engine: "corona"
+      color_transform: "ACES OT"
+      look: "Architectural Clay Crisp"
+      exposure_ev: -2.8
+      highlight_compression: 2.2
+      contrast: 1.9
+      white_balance_kelvin: 6400.0
+      saturation: -0.2
+    lights:
+      - name: "CoronaSun_Clay"
+        light_type: "sun"
+        engine: "corona"
+        intensity: 1.0
+        unit: "multiplier"
+        color_kelvin: 5500.0
+        color_rgb: [1.0, 0.96, 0.92]
+        size_x_m: 2.0
+        size_y_m: 2.0
+        spread_deg: 180.0
+        elevation_deg: 35.0
+        azimuth_deg: 135.0
+        is_portal: false
+        lightmix_group: "Sun"
+    camera:
+      name: "CAM_CLAY_Concept"
+      engine: "corona"
+      focal_length_mm: 35.0
+      sensor_width_mm: 36.0
+      f_stop: 8.0
+      shutter_speed_s: 0.004
+      iso: 100
+      ev_compensation: 0.0
+      vertical_tilt_correction: true
+      dof_enabled: false
+      focus_distance_m: 15.0
+      eye_height_m: 1.60
+    render_elements:
+      - "CTexmap_AO"
+      - "CGeometry_ZDepth"
+    notes: "Mat beyaz (RGB 205/205/205) override malzeme ve yumuşak AO ile saf kütle oranını inceler."
+
+  - recipe_id: "cycles_technical_section"
+    title: "Cycles — Teknik Kesit Perspektif (Section Cut + AgX)"
+    mood: "technical_section"
+    engine: "cycles"
+    resolution_width: 2560
+    resolution_height: 1440
+    noise_limit_pct: 2.0
+    max_samples: 384
+    denoiser: "OpenImageDenoise"
+    gi_primary: "Path Tracing"
+    gi_secondary: "Light Tree"
+    max_bounces: 10
+    tone_mapping:
+      engine: "cycles"
+      color_transform: "AgX"
+      look: "AgX - Base Contrast"
+      exposure_ev: -1.8
+      highlight_compression: 1.5
+      contrast: 1.2
+      white_balance_kelvin: 6500.0
+      saturation: -0.05
+    lights:
+      - name: "Section_Key_Area"
+        light_type: "area"
+        engine: "cycles"
+        intensity: 450.0
+        unit: "watts"
+        color_kelvin: 5800.0
+        color_rgb: [1.0, 0.98, 0.95]
+        size_x_m: 8.0
+        size_y_m: 8.0
+        spread_deg: 120.0
+        elevation_deg: 55.0
+        azimuth_deg: 120.0
+        is_portal: false
+        lightmix_group: "Key"
+    camera:
+      name: "CAM_TECH_Section"
+      engine: "cycles"
+      focal_length_mm: 50.0
+      sensor_width_mm: 36.0
+      f_stop: 11.0
+      shutter_speed_s: 0.008
+      iso: 100
+      ev_compensation: -1.8
+      vertical_tilt_correction: true
+      dof_enabled: false
+      focus_distance_m: 18.0
+      eye_height_m: 3.50
+    render_elements:
+      - "Ambient_Occlusion"
+      - "Cryptomatte_Material"
+      - "Freestyle_LineArt"
+    notes: "Kesit düzleminde koyu poşaj dolgusu ve Freestyle teknik çizgi geçişiyle yapısal kesiti netleştirir."

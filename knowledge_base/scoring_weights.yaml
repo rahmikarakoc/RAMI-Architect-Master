@@ -27,3 +27,88 @@ severity_penalties:
   medium: 2.0
   low: 0.5
   info: 0.0
+typology_overrides:
+  villa:
+    architecture_weights:
+      spatial_efficiency: 0.14
+      daylight_orientation: 0.20
+      structural_rationality: 0.14
+      thermal_envelope: 0.18
+      life_safety_egress: 0.10
+      universal_accessibility: 0.10
+      buildability_detailing: 0.14
+    interior_weights:
+      ergonomics_clearances: 0.18
+      spatial_proportion_ceiling: 0.16
+      daylight_glare_comfort: 0.18
+      lighting_layer_hierarchy: 0.16
+      acoustic_comfort: 0.12
+      material_tactile_harmony: 0.12
+      storage_functionality: 0.08
+    composite_weights:
+      architecture: 0.30
+      interior: 0.28
+      technical: 0.16
+      construction: 0.14
+      visualization: 0.12
+  hospitality:
+    architecture_weights:
+      spatial_efficiency: 0.15
+      daylight_orientation: 0.15
+      structural_rationality: 0.12
+      thermal_envelope: 0.14
+      life_safety_egress: 0.20
+      universal_accessibility: 0.12
+      buildability_detailing: 0.12
+    interior_weights:
+      ergonomics_clearances: 0.16
+      spatial_proportion_ceiling: 0.14
+      daylight_glare_comfort: 0.14
+      lighting_layer_hierarchy: 0.20
+      acoustic_comfort: 0.18
+      material_tactile_harmony: 0.12
+      storage_functionality: 0.06
+    composite_weights:
+      architecture: 0.26
+      interior: 0.30
+      technical: 0.20
+      construction: 0.14
+      visualization: 0.10
+  commercial:
+    architecture_weights:
+      spatial_efficiency: 0.20
+      daylight_orientation: 0.14
+      structural_rationality: 0.18
+      thermal_envelope: 0.14
+      life_safety_egress: 0.18
+      universal_accessibility: 0.08
+      buildability_detailing: 0.08
+    composite_weights:
+      architecture: 0.28
+      interior: 0.20
+      technical: 0.26
+      construction: 0.18
+      visualization: 0.08
+  cultural:
+    architecture_weights:
+      spatial_efficiency: 0.12
+      daylight_orientation: 0.20
+      structural_rationality: 0.18
+      thermal_envelope: 0.12
+      life_safety_egress: 0.18
+      universal_accessibility: 0.10
+      buildability_detailing: 0.10
+    interior_weights:
+      ergonomics_clearances: 0.16
+      spatial_proportion_ceiling: 0.18
+      daylight_glare_comfort: 0.16
+      lighting_layer_hierarchy: 0.18
+      acoustic_comfort: 0.18
+      material_tactile_harmony: 0.10
+      storage_functionality: 0.04
+    composite_weights:
+      architecture: 0.34
+      interior: 0.24
+      technical: 0.20
+      construction: 0.12
+      visualization: 0.10

@@ -68,7 +68,7 @@ def test_rule_between_operator_validation() -> None:
 @pytest.mark.unit
 def test_schema_generation_and_sync_check(tmp_path: Path) -> None:
     written = generate_all_schemas(tmp_path)
-    assert len(written) == 7
+    assert len(written) == 8
     assert verify_schemas_in_sync(tmp_path) == []
 
     # Introduce drift and verify detection
@@ -84,7 +84,7 @@ def test_knowledge_base_validation_passes_on_repo_kb(kb_dir: Path, tmp_path: Pat
     generate_all_schemas(tmp_path)
     result = validate_knowledge_base(kb_dir, schemas_dir=tmp_path)
     assert result.valid is True, f"KB errors: {result.errors}"
-    assert len(result.checked_files) == 7
+    assert len(result.checked_files) == 8
 
 
 @pytest.mark.unit

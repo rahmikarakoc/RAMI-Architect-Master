@@ -22,7 +22,7 @@ from architect_master.scoring.architecture_scorer import (
 from architect_master.scoring.interior_scorer import evaluate_interior_score
 
 if TYPE_CHECKING:
-    from architect_master.models import ActionItem, ScoringWeightsKB
+    from architect_master.models import ActionItem, ClimateZoneProfile, ScoringWeightsKB
 
 DEFAULT_COMPOSITE_WEIGHTS: dict[str, float] = {
     "architecture": 0.30,
@@ -69,12 +69,22 @@ def evaluate_composite_score(
     all_findings: list[Finding],
     improvements: list[ActionItem],
     weights_kb: ScoringWeightsKB | None = None,
+    climate_profile: ClimateZoneProfile | None = None,
 ) -> CompositeScore:
     """Compute unified multi-discipline project readiness score."""
-    weights = weights_kb.composite_weights if weights_kb else DEFAULT_COMPOSITE_WEIGHTS
+    weights = (
+        weights_kb.get_composite_weights(project.typology)
+        if weights_kb
+        else DEFAULT_COMPOSITE_WEIGHTS
+    )
     penalties = weights_kb.severity_penalties if weights_kb else DEFAULT_PENALTIES
 
-    arch_score = evaluate_architecture_score(project, all_findings, weights_kb=weights_kb)
+    arch_score = evaluate_architecture_score(
+        project,
+        all_findings,
+        weights_kb=weights_kb,
+        climate_profile=climate_profile,
+    )
     int_score = evaluate_interior_score(project, all_findings, weights_kb=weights_kb)
 
     mep_bonus = 0.0 if project.mep.clash_count > 0 else 4.0

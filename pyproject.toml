@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "architect-master"
-version = "1.0.0"
-description = "Production-ready multi-director architectural analysis, review, scoring, Corona/Cycles visualization strategy, and CI Quality Gate engine."
+version = "1.1.0"
+description = "Production-ready multi-director architectural analysis, BIM/CAD extraction, TS 825 scoring, Corona/Cycles visualization strategy, and CI Quality Gate engine."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -43,6 +43,11 @@ dependencies = [
 parsers = [
     "pypdf>=5.0.0",
     "Pillow>=10.4.0",
+]
+bim = [
+    "ezdxf>=1.3.0",
+    "ifcopenshell>=0.8.0",
+    "pymupdf>=1.24.0",
 ]
 dev = [
     "pytest>=8.3.0",

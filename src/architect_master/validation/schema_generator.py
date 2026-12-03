@@ -6,6 +6,7 @@ import json
 from typing import TYPE_CHECKING, Any
 
 from architect_master.models import (
+    ClimateZonesKB,
     MasterAuditReport,
     MaterialPresetsKB,
     ProjectInput,
@@ -28,6 +29,7 @@ SCHEMA_REGISTRY: dict[str, type[BaseModel]] = {
     "render_recipes_kb.schema.json": RenderRecipesKB,
     "material_presets_kb.schema.json": MaterialPresetsKB,
     "scoring_weights_kb.schema.json": ScoringWeightsKB,
+    "climate_zones_kb.schema.json": ClimateZonesKB,
     "quality_gate_policy.schema.json": QualityGatePolicy,
     "audit_report.schema.json": MasterAuditReport,
 }

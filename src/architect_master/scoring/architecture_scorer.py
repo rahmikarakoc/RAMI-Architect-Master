@@ -17,7 +17,7 @@ from architect_master.models import (
 )
 
 if TYPE_CHECKING:
-    from architect_master.models import ScoringWeightsKB
+    from architect_master.models import ClimateZoneProfile, ScoringWeightsKB
 
 
 DEFAULT_ARCHITECTURE_WEIGHTS: dict[str, float] = {
@@ -82,17 +82,30 @@ def _score_structural_rationality(project: ProjectInput) -> tuple[float, str]:
     )
 
 
-def _score_thermal_envelope(project: ProjectInput) -> tuple[float, str]:
-    wall_s = clamp(100.0 - max(0.0, project.envelope.wall_u_value - 0.28) * 110.0, 25.0, 100.0)
-    roof_s = clamp(100.0 - max(0.0, project.envelope.roof_u_value - 0.20) * 120.0, 25.0, 100.0)
-    glaz_s = clamp(100.0 - max(0.0, project.envelope.glazing_u_value - 1.40) * 40.0, 25.0, 100.0)
+def _score_thermal_envelope(
+    project: ProjectInput,
+    climate_profile: ClimateZoneProfile | None = None,
+) -> tuple[float, str]:
+    wall_target = climate_profile.wall_u_max * 0.78 if climate_profile else 0.28
+    roof_target = climate_profile.roof_u_max * 0.78 if climate_profile else 0.20
+    glaz_target = climate_profile.glazing_u_max * 0.85 if climate_profile else 1.40
+    wall_s = clamp(
+        100.0 - max(0.0, project.envelope.wall_u_value - wall_target) * 110.0, 25.0, 100.0
+    )
+    roof_s = clamp(
+        100.0 - max(0.0, project.envelope.roof_u_value - roof_target) * 120.0, 25.0, 100.0
+    )
+    glaz_s = clamp(
+        100.0 - max(0.0, project.envelope.glazing_u_value - glaz_target) * 40.0, 25.0, 100.0
+    )
     bridge_s = 100.0 if project.envelope.thermal_bridge_detailed else 50.0
     wp_s = 100.0 if project.envelope.waterproofing_continuous else 35.0
     total = 0.25 * wall_s + 0.25 * roof_s + 0.20 * glaz_s + 0.15 * bridge_s + 0.15 * wp_s
+    zone_note = f" ({climate_profile.label})" if climate_profile else ""
     return (
         round(total, 2),
         f"Duvar U={project.envelope.wall_u_value:.2f}, Çatı U={project.envelope.roof_u_value:.2f}, "
-        f"Cam U={project.envelope.glazing_u_value:.2f} W/m²K.",
+        f"Cam U={project.envelope.glazing_u_value:.2f} W/m²K{zone_note}.",
     )
 
 
@@ -147,9 +160,14 @@ def evaluate_architecture_score(
     project: ProjectInput,
     findings: list[Finding],
     weights_kb: ScoringWeightsKB | None = None,
+    climate_profile: ClimateZoneProfile | None = None,
 ) -> DisciplineScore:
     """Compute the deterministic Architecture Score (0-100) with critical finding penalties."""
-    weights = weights_kb.architecture_weights if weights_kb else DEFAULT_ARCHITECTURE_WEIGHTS
+    weights = (
+        weights_kb.get_architecture_weights(project.typology)
+        if weights_kb
+        else DEFAULT_ARCHITECTURE_WEIGHTS
+    )
     penalties = weights_kb.severity_penalties if weights_kb else DEFAULT_PENALTIES
 
     evaluators: dict[str, tuple[str, tuple[float, str]]] = {
@@ -159,7 +177,10 @@ def evaluate_architecture_score(
             "Taşıyıcı Sistem Rasyonalitesi",
             _score_structural_rationality(project),
         ),
-        "thermal_envelope": ("Isı Kabuğu & Yalıtım", _score_thermal_envelope(project)),
+        "thermal_envelope": (
+            "Isı Kabuğu & Yalıtım",
+            _score_thermal_envelope(project, climate_profile=climate_profile),
+        ),
         "life_safety_egress": ("Yangın & Kaçış Güvenliği", _score_life_safety(project)),
         "universal_accessibility": ("Evrensel Erişilebilirlik", _score_accessibility(project)),
         "buildability_detailing": (

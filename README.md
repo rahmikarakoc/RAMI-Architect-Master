@@ -1,22 +1,28 @@
-# Architect-Master v1
+# Architect-Master v1.1
 
-**Architect-Master v1**, mimari ve iç mimari projeleri **PDF / DWG / DXF / IFC / Görsel** girdileriyle analiz eden, 8 uzman direktör bakış açısıyla denetleyen, **Mimari ve İç Mimarlık Skor Motorlarıyla** puanlayan, **Chaos Corona (3ds Max)** ve **Blender 4.x Cycles** için çift yönlü malzeme/ışık/kamera dönüşümü ve çalışabilir render betikleri (`.ms` / `.py`) üreten, **YAML Knowledge Base + Draft 2020-12 JSON Schema + Coverage Merge + JUnit Merge + Quality Gate + GitHub Actions** altyapısına sahip production-ready Python 3.11+ sistemidir.
+**Architect-Master v1.1**, mimari ve iç mimari projeleri **PDF / DWG / DXF / IFC / Görsel** girdileriyle analiz eden, derin BIM/CAD çıkarımıyla doğrudan `ProjectInput` YAML üreten, **TS 825 (1.–4. İklim Bölgeleri)** ve tipoloji bazlı ağırlık profilleriyle 8 uzman direktör bakış açısıyla denetleyen, **Chaos Corona (3ds Max)** ve **Blender 4.x Cycles** için çift yönlü malzeme/ışık/kamera dönüşümü ve çalışabilir render betikleri (`.ms` / `.py`) üreten, **YAML Knowledge Base + Draft 2020-12 JSON Schema + Coverage Merge + JUnit Merge + Quality Gate + GitHub Actions** altyapısına sahip production-ready Python 3.11+ sistemidir.
 
 ## Hızlı Başlangıç
 
 ```bash
 cd architect-master
 python -m pip install -e ".[dev]"
+# Opsiyonel derin BIM/CAD paketleri:
+# python -m pip install -e ".[bim]"
 
 # 1. JSON Schema üretimi ve senkron kontrolü
 architect-master generate-schemas --out-dir schemas
 architect-master generate-schemas --out-dir schemas --check
 
-# 2. YAML Knowledge Base doğrulaması
+# 2. YAML Knowledge Base doğrulaması (8 YAML KB dosyası, TS 825 dahil)
 architect-master validate-kb --kb-dir knowledge_base --schemas-dir schemas
 
-# 3. Örnek proje analizi (Oval Avlu Evi)
+# 3. IFC / DXF / PDF dosyalarından otomatik ProjectInput YAML üretimi
+architect-master extract-project model.ifc plan.dxf --project-id yeni_proje --name "Yeni Proje" --climate-zone ts825_bolge_3 --output project.yaml
+
+# 4. Örnek proje analizi (Oval Avlu Evi & Gölgenin Bahçesi)
 architect-master analyze examples/oval_avlu_evi_project.yaml --out-dir out/oval_avlu
+architect-master analyze examples/golgenin_bahcesi_project.yaml --out-dir out/golgenin_bahcesi
 
 # 4. Test, Lint, Typecheck & Coverage
 ruff check src tests

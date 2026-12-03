@@ -8,10 +8,14 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import yaml
+
 from architect_master.ci import evaluate_quality_gate, merge_cobertura_files, merge_junit_files
 from architect_master.converters import corona_to_cycles_material, cycles_to_corona_material
 from architect_master.engines import ChiefArchitectEngine
+from architect_master.ingestion import build_project_from_assets
 from architect_master.models import (
+    BuildingTypology,
     CoronaPhysicalMaterial,
     CyclesPrincipledMaterial,
     ProjectInput,
@@ -79,6 +83,30 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
     )
     for key, path in written.items():
         print(f"  - {key}: {path}")
+    return 0
+
+
+def _cmd_extract_project(args: argparse.Namespace) -> int:
+    asset_paths = [Path(p) for p in args.assets]
+    project = build_project_from_assets(
+        asset_paths,
+        project_id=args.project_id,
+        name=args.name,
+        location=args.location,
+        climate_zone=args.climate_zone,
+        typology=BuildingTypology(args.typology),
+    )
+    out_path = Path(args.output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
+        yaml.safe_dump(project.model_dump(mode="json"), sort_keys=False, allow_unicode=True),
+        encoding="utf-8",
+    )
+    print(
+        f"[OK] Extracted ProjectInput '{project.project_id}' "
+        f"({len(project.rooms)} rooms, {project.floors} floors, "
+        f"net={project.net_area_sqm:.1f} m²) -> {out_path}"
+    )
     return 0
 
 
@@ -177,6 +205,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("--schemas-dir", default="schemas", help="JSON Schemas directory")
     p_an.add_argument("--out-dir", default="out", help="Output directory for generated assets")
     p_an.set_defaults(func=_cmd_analyze)
+
+    p_ext = sub.add_parser(
+        "extract-project",
+        help="Extract a ProjectInput YAML directly from IFC/DXF/PDF files",
+    )
+    p_ext.add_argument("assets", nargs="+", help="Input IFC, DXF, or PDF files")
+    p_ext.add_argument("--project-id", required=True, help="Canonical project identifier")
+    p_ext.add_argument("--name", required=True, help="Human-readable project name")
+    p_ext.add_argument("--location", default="İstanbul, Türkiye", help="Project city/region")
+    p_ext.add_argument("--climate-zone", default="ts825_bolge_2", help="TS 825 climate zone ID")
+    p_ext.add_argument(
+        "--typology",
+        default="villa",
+        choices=[t.value for t in BuildingTypology],
+        help="Building typology",
+    )
+    p_ext.add_argument("--output", required=True, help="Output project YAML path")
+    p_ext.set_defaults(func=_cmd_extract_project)
 
     p_conv = sub.add_parser(
         "convert-material", help="Convert PBR material JSON between Corona and Cycles"

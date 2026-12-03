@@ -17,6 +17,7 @@ from architect_master.directors.base import findings_to_action_items
 from architect_master.ingestion import ingest_asset
 from architect_master.models import (
     ActionItem,
+    ClimateZonesKB,
     DirectorReport,
     Discipline,
     Finding,
@@ -84,6 +85,11 @@ class ChiefArchitectEngine:
             ScoringWeightsKB,
             schema_path=(schemas_dir / "scoring_weights_kb.schema.json") if schemas_dir else None,
         )
+        self.climate_zones_kb = load_and_validate_yaml(
+            kb_dir / "climate_zones.yaml",
+            ClimateZonesKB,
+            schema_path=(schemas_dir / "climate_zones_kb.schema.json") if schemas_dir else None,
+        )
 
         self.interior_director = InteriorDirector()
         self.technical_director = TechnicalDirector()
@@ -117,8 +123,13 @@ class ChiefArchitectEngine:
         domain_findings = validate_project_domain(project)
 
         rules = self.all_rules
+        climate_profile = self.climate_zones_kb.resolve_zone(project.climate_zone)
         interior_report = self.interior_director.review(project, rules=rules)
-        technical_report = self.technical_director.review(project, rules=rules)
+        technical_report = self.technical_director.review(
+            project,
+            rules=rules,
+            climate_profile=climate_profile,
+        )
         construction_report = self.construction_director.review(project, rules=rules)
         corona_report = self.corona_director.review(project, rules=rules)
         cycles_report = self.cycles_director.review(project, rules=rules)
@@ -166,6 +177,7 @@ class ChiefArchitectEngine:
             all_findings,
             roadmap,
             weights_kb=self.scoring_weights_kb,
+            climate_profile=climate_profile,
         )
 
         shot_plan = self.visualization_director.build_shot_plan(project)

@@ -1,0 +1,91 @@
+project_id: "golgenin_bahcesi_v1"
+name: "Gölgenin Bahçesi — Avlulu Kültür & Sergi Pavyonu"
+location: "Ankara, Türkiye"
+climate_zone: "ts825_bolge_3"
+typology: "cultural"
+gross_area_sqm: 680.0
+net_area_sqm: 560.0
+floors: 2
+floor_to_floor_height_m: 4.20
+orientation_deg: 170.0
+rooms:
+  - name: "Ana Sergi Salonu"
+    function: "exhibition"
+    area_sqm: 220.0
+    ceiling_height_m: 3.80
+    window_area_sqm: 44.0
+    circulation_clearance_m: 1.80
+    daylight_factor_pct: 3.0
+    acoustic_rt60_s: 0.64
+    illuminance_lux: 320.0
+    has_natural_ventilation: true
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["architectural_concrete", "travertine_honed", "warm_oak_parquet"]
+    storage_ratio_pct: 8.5
+  - name: "Kütüphane & Okuma Avlusu"
+    function: "library"
+    area_sqm: 110.0
+    ceiling_height_m: 3.50
+    window_area_sqm: 26.0
+    circulation_clearance_m: 1.40
+    daylight_factor_pct: 3.4
+    acoustic_rt60_s: 0.52
+    illuminance_lux: 450.0
+    has_natural_ventilation: true
+    lighting_layers: ["ambient", "task", "accent"]
+    primary_materials: ["warm_oak_parquet", "boucle_fabric_ivory"]
+    storage_ratio_pct: 14.0
+structure:
+  system: "Betonarme + geniş açıklıklı çelik çatı makası"
+  max_span_m: 9.2
+  grid_regularity_score: 0.94
+  seismic_zone_compliant: true
+  slab_thickness_mm: 300.0
+  concrete_cover_mm: 40.0
+envelope:
+  wall_u_value: 0.34
+  roof_u_value: 0.22
+  glazing_u_value: 1.20
+  window_to_wall_ratio: 0.32
+  shading_factor: 0.55
+  thermal_bridge_detailed: true
+  waterproofing_continuous: true
+mep:
+  ceiling_plenum_mm: 420.0
+  wet_areas_stacked: true
+  shaft_coordination_verified: true
+  hvac_system: "Isı Pompası + Isı Geri Kazanımlı Klima Santrali"
+  clash_count: 0
+safety:
+  max_egress_distance_m: 21.0
+  corridor_clear_width_m: 1.80
+  stair_clear_width_m: 1.50
+  door_clear_width_m: 1.10
+  ramp_slope_pct: 6.0
+  wheelchair_turning_diameter_m: 1.65
+  fire_stopping_detailed: true
+construction:
+  expansion_joint_spacing_m: 34.0
+  building_max_length_m: 31.0
+  detail_completeness_pct: 92.0
+  wet_zone_membrane_layers: 2
+  drainage_slope_pct: 2.0
+  prefabrication_ratio_pct: 35.0
+  site_logistics_planned: true
+  material_lead_time_risk: "low"
+visualization:
+  primary_engine: "corona"
+  secondary_engine: "cycles"
+  target_moods:
+    - "exterior_golden_hour"
+    - "clay_concept"
+    - "technical_section"
+  resolution_preset: "client"
+  language: "tr"
+  materials_in_scene:
+    - "architectural_concrete"
+    - "travertine_honed"
+    - "warm_oak_parquet"
+    - "low_iron_glass"
+asset_paths: []
+design_notes: "İç Anadolu TS 825 3. Bölge iklimine göre tasarlanan avlulu gölge pavyonu."

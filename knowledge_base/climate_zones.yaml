@@ -1,0 +1,88 @@
+schema_version: "1.0.0"
+standard_ref: "TS 825 Binalarda Isı Yalıtım Kuralları (1.-4. İklim Bölgeleri)"
+description: "Türkiye TS 825 iklim bölgelerine göre maksimum dış duvar, çatı, doğrama U değerleri ve güneş kontrolü hedefleri."
+zones:
+  - zone_id: "ts825_bolge_1"
+    label: "TS 825 1. İklim Bölgesi (Sıcak Akdeniz / Ege Kıyı)"
+    ts825_region: 1
+    aliases:
+      - "mediterranean_warm"
+      - "bolge_1"
+      - "zone_1"
+    representative_cities:
+      - "Antalya"
+      - "Bodrum"
+      - "Mersin"
+      - "Adana"
+      - "İzmir"
+    wall_u_max: 0.66
+    roof_u_max: 0.43
+    glazing_u_max: 1.80
+    recommended_wwr_min: 0.20
+    recommended_wwr_max: 0.42
+    min_shading_factor: 0.60
+    design_notes: "Yaz soğutma yükü baskındır; derin saçak, çapraz havalandırma ve yüksek güneş kırıcı katsayısı esastır."
+
+  - zone_id: "ts825_bolge_2"
+    label: "TS 825 2. İklim Bölgesi (Ilıman Marmara / Karadeniz)"
+    ts825_region: 2
+    aliases:
+      - "temperate_mediterranean"
+      - "marmara_temperate"
+      - "bolge_2"
+      - "zone_2"
+    representative_cities:
+      - "İstanbul"
+      - "Bursa"
+      - "Trabzon"
+      - "Samsun"
+      - "Çanakkale"
+    wall_u_max: 0.57
+    roof_u_max: 0.38
+    glazing_u_max: 1.60
+    recommended_wwr_min: 0.22
+    recommended_wwr_max: 0.45
+    min_shading_factor: 0.45
+    design_notes: "Dengeli ısıtma ve soğutma ihtiyacı; nem kontrolü ve ısı köprüsü kesintisi kritik önemdedir."
+
+  - zone_id: "ts825_bolge_3"
+    label: "TS 825 3. İklim Bölgesi (Karasal İç Anadolu)"
+    ts825_region: 3
+    aliases:
+      - "continental_cool"
+      - "bolge_3"
+      - "zone_3"
+    representative_cities:
+      - "Ankara"
+      - "Eskişehir"
+      - "Kayseri"
+      - "Konya"
+      - "Malatya"
+    wall_u_max: 0.48
+    roof_u_max: 0.28
+    glazing_u_max: 1.40
+    recommended_wwr_min: 0.18
+    recommended_wwr_max: 0.38
+    min_shading_factor: 0.35
+    design_notes: "Kış ısı kaybı belirleyicidir; güney pasif güneş kazancı, kompakt kütle ve üçlü/Low-E cam önerilir."
+
+  - zone_id: "ts825_bolge_4"
+    label: "TS 825 4. İklim Bölgesi (Sert Doğu Anadolu / Yüksek Yayla)"
+    ts825_region: 4
+    aliases:
+      - "alpine_cold"
+      - "bolge_4"
+      - "zone_4"
+    representative_cities:
+      - "Erzurum"
+      - "Kars"
+      - "Sivas"
+      - "Ağrı"
+      - "Ardahan"
+    wall_u_max: 0.36
+    roof_u_max: 0.23
+    glazing_u_max: 1.20
+    recommended_wwr_min: 0.15
+    recommended_wwr_max: 0.32
+    min_shading_factor: 0.25
+    design_notes: "Aşırı soğuk iklim; hava sızdırmazlık (blower door), 160-200 mm yalıtım, rüzgarlık ve ısı geri kazanım zorunludur."

@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ValidationError
 
 from architect_master.models import (
+    ClimateZonesKB,
     MaterialPresetsKB,
     QualityGatePolicy,
     RenderRecipesKB,
@@ -43,6 +44,7 @@ KB_FILE_SPECS: dict[str, tuple[type[BaseModel], str]] = {
     "render_recipes.yaml": (RenderRecipesKB, "render_recipes_kb.schema.json"),
     "material_presets.yaml": (MaterialPresetsKB, "material_presets_kb.schema.json"),
     "scoring_weights.yaml": (ScoringWeightsKB, "scoring_weights_kb.schema.json"),
+    "climate_zones.yaml": (ClimateZonesKB, "climate_zones_kb.schema.json"),
     "quality_gate_policy.yaml": (QualityGatePolicy, "quality_gate_policy.schema.json"),
 }
 
@@ -117,6 +119,7 @@ def validate_knowledge_base(
     seen_rule_ids: set[str] = set()
     seen_recipe_ids: set[str] = set()
     seen_material_ids: set[str] = set()
+    seen_zone_ids: set[str] = set()
 
     for filename, (model_cls, schema_filename) in KB_FILE_SPECS.items():
         file_path = kb_dir / filename
@@ -146,6 +149,11 @@ def validate_knowledge_base(
                 if mat.material_id in seen_material_ids:
                     errors.append(f"Duplicate material_id '{mat.material_id}' found in {filename}")
                 seen_material_ids.add(mat.material_id)
+        elif isinstance(parsed, ClimateZonesKB):
+            for zone in parsed.zones:
+                if zone.zone_id in seen_zone_ids:
+                    errors.append(f"Duplicate zone_id '{zone.zone_id}' found in {filename}")
+                seen_zone_ids.add(zone.zone_id)
 
     unknown_yaml = sorted(p.name for p in kb_dir.glob("*.yaml") if p.name not in KB_FILE_SPECS)
     for extra in unknown_yaml:

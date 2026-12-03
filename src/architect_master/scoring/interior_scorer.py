@@ -148,7 +148,11 @@ def evaluate_interior_score(
     weights_kb: ScoringWeightsKB | None = None,
 ) -> DisciplineScore:
     """Compute the deterministic Interior Architecture Score (0-100)."""
-    weights = weights_kb.interior_weights if weights_kb else DEFAULT_INTERIOR_WEIGHTS
+    weights = (
+        weights_kb.get_interior_weights(project.typology)
+        if weights_kb
+        else DEFAULT_INTERIOR_WEIGHTS
+    )
     penalties = weights_kb.severity_penalties if weights_kb else DEFAULT_PENALTIES
 
     evaluators: dict[str, tuple[str, tuple[float, str]]] = {

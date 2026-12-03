@@ -1,5 +1,18 @@
 {
   "$defs": {
+    "BuildingTypology": {
+      "description": "Supported architectural building typologies.",
+      "enum": [
+        "residential",
+        "villa",
+        "hospitality",
+        "commercial",
+        "cultural",
+        "mixed_use"
+      ],
+      "title": "BuildingTypology",
+      "type": "string"
+    },
     "Severity": {
       "description": "Severity level of an architectural, technical, or CI finding.",
       "enum": [
@@ -11,12 +24,65 @@
       ],
       "title": "Severity",
       "type": "string"
+    },
+    "TypologyWeightOverride": {
+      "additionalProperties": false,
+      "description": "Optional typology-specific scoring weight profile.",
+      "properties": {
+        "architecture_weights": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Architecture Weights"
+        },
+        "composite_weights": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Composite Weights"
+        },
+        "interior_weights": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interior Weights"
+        }
+      },
+      "title": "TypologyWeightOverride",
+      "type": "object"
     }
   },
   "$id": "https://architect-master.local/schemas/scoring_weights_kb.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "YAML Knowledge Base document defining scoring criterion weights.",
+  "description": "YAML Knowledge Base document defining default and typology-specific scoring weights.",
   "properties": {
     "architecture_weights": {
       "additionalProperties": {
@@ -56,6 +122,16 @@
         "$ref": "#/$defs/Severity"
       },
       "title": "Severity Penalties",
+      "type": "object"
+    },
+    "typology_overrides": {
+      "additionalProperties": {
+        "$ref": "#/$defs/TypologyWeightOverride"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/BuildingTypology"
+      },
+      "title": "Typology Overrides",
       "type": "object"
     }
   },

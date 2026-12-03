@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "ClimateZoneProfile": {
+      "additionalProperties": false,
+      "description": "TS 825 thermal envelope and solar shading target profile for one climate zone.",
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "design_notes": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Design Notes",
+          "type": "string"
+        },
+        "glazing_u_max": {
+          "exclusiveMinimum": 0.4,
+          "maximum": 4.0,
+          "title": "Glazing U Max",
+          "type": "number"
+        },
+        "label": {
+          "maxLength": 120,
+          "minLength": 3,
+          "title": "Label",
+          "type": "string"
+        },
+        "min_shading_factor": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Min Shading Factor",
+          "type": "number"
+        },
+        "recommended_wwr_max": {
+          "maximum": 0.95,
+          "minimum": 0.1,
+          "title": "Recommended Wwr Max",
+          "type": "number"
+        },
+        "recommended_wwr_min": {
+          "maximum": 0.8,
+          "minimum": 0.05,
+          "title": "Recommended Wwr Min",
+          "type": "number"
+        },
+        "representative_cities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Representative Cities",
+          "type": "array"
+        },
+        "roof_u_max": {
+          "exclusiveMinimum": 0.05,
+          "maximum": 2.0,
+          "title": "Roof U Max",
+          "type": "number"
+        },
+        "ts825_region": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Ts825 Region",
+          "type": "integer"
+        },
+        "wall_u_max": {
+          "exclusiveMinimum": 0.05,
+          "maximum": 2.0,
+          "title": "Wall U Max",
+          "type": "number"
+        },
+        "zone_id": {
+          "maxLength": 64,
+          "minLength": 3,
+          "pattern": "^[a-z0-9_]+$",
+          "title": "Zone Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "zone_id",
+        "label",
+        "ts825_region",
+        "wall_u_max",
+        "roof_u_max",
+        "glazing_u_max",
+        "recommended_wwr_min",
+        "recommended_wwr_max",
+        "min_shading_factor"
+      ],
+      "title": "ClimateZoneProfile",
+      "type": "object"
+    }
+  },
+  "$id": "https://architect-master.local/schemas/climate_zones_kb.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "YAML Knowledge Base document for TS 825 regional thermal/climate profiles.",
+  "properties": {
+    "description": {
+      "maxLength": 600,
+      "minLength": 5,
+      "title": "Description",
+      "type": "string"
+    },
+    "schema_version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "standard_ref": {
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Standard Ref",
+      "type": "string"
+    },
+    "zones": {
+      "items": {
+        "$ref": "#/$defs/ClimateZoneProfile"
+      },
+      "minItems": 1,
+      "title": "Zones",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "standard_ref",
+    "description",
+    "zones"
+  ],
+  "title": "ClimateZonesKB",
+  "type": "object"
+}

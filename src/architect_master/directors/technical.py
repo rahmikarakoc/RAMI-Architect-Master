@@ -8,6 +8,7 @@ from architect_master.directors.base import (
     findings_to_action_items,
 )
 from architect_master.models import (
+    ClimateZoneProfile,
     DirectorReport,
     Discipline,
     Finding,
@@ -26,6 +27,7 @@ class TechnicalDirector(BaseDirector):
         self,
         project: ProjectInput,
         rules: list[RuleDefinition] | None = None,
+        climate_profile: ClimateZoneProfile | None = None,
     ) -> DirectorReport:
         """Evaluate technical architecture, building physics, MEP, and code compliance."""
         metrics: dict[str, float | bool | str] = {
@@ -99,6 +101,100 @@ class TechnicalDirector(BaseDirector):
                     expected_value="True",
                 )
             )
+
+        if climate_profile is not None:
+            if project.envelope.wall_u_value > climate_profile.wall_u_max:
+                findings.append(
+                    Finding(
+                        rule_id="CLIM-001",
+                        discipline=Discipline.TECHNICAL,
+                        severity=Severity.HIGH,
+                        title=(
+                            f"TS 825 {climate_profile.label}: "
+                            "Dış duvar U değeri bölgesel sınırı aşıyor"
+                        ),
+                        description=(
+                            f"{climate_profile.label} için maksimum duvar U değeri "
+                            f"{climate_profile.wall_u_max:.2f} W/m²K iken projede "
+                            f"{project.envelope.wall_u_value:.2f} W/m²K tanımlanmış."
+                        ),
+                        recommendation=(
+                            f"{climate_profile.label} koşullarına uygun dış cephe ısı "
+                            f"yalıtım kalınlığını artırarak U <= "
+                            f"{climate_profile.wall_u_max:.2f} W/m²K değerine inin."
+                        ),
+                        metric_name="climate_wall_u_value",
+                        observed_value=project.envelope.wall_u_value,
+                        expected_value=f"<= {climate_profile.wall_u_max:.2f}",
+                    )
+                )
+            if project.envelope.roof_u_value > climate_profile.roof_u_max:
+                findings.append(
+                    Finding(
+                        rule_id="CLIM-002",
+                        discipline=Discipline.TECHNICAL,
+                        severity=Severity.HIGH,
+                        title=(
+                            f"TS 825 {climate_profile.label}: Çatı U değeri bölgesel sınırı aşıyor"
+                        ),
+                        description=(
+                            f"{climate_profile.label} için çatı U sınırı "
+                            f"{climate_profile.roof_u_max:.2f} W/m²K; mevcut değer "
+                            f"{project.envelope.roof_u_value:.2f} W/m²K."
+                        ),
+                        recommendation=(
+                            "Çatı ısı yalıtım kesitini bölgesel TS 825 hedefine göre kalınlaştırın."
+                        ),
+                        metric_name="climate_roof_u_value",
+                        observed_value=project.envelope.roof_u_value,
+                        expected_value=f"<= {climate_profile.roof_u_max:.2f}",
+                    )
+                )
+            if project.envelope.glazing_u_value > climate_profile.glazing_u_max:
+                findings.append(
+                    Finding(
+                        rule_id="CLIM-003",
+                        discipline=Discipline.TECHNICAL,
+                        severity=Severity.MEDIUM,
+                        title=(
+                            f"TS 825 {climate_profile.label}: "
+                            "Cam U değeri bölgesel hedefin üzerinde"
+                        ),
+                        description=(
+                            f"Bölgesel cam U hedefi {climate_profile.glazing_u_max:.2f} W/m²K; "
+                            f"mevcut değer {project.envelope.glazing_u_value:.2f} W/m²K."
+                        ),
+                        recommendation=(
+                            "Low-E kaplamalı argon dolgulu çift/üçlü cam sistemine geçin."
+                        ),
+                        metric_name="climate_glazing_u_value",
+                        observed_value=project.envelope.glazing_u_value,
+                        expected_value=f"<= {climate_profile.glazing_u_max:.2f}",
+                    )
+                )
+            if project.envelope.shading_factor < climate_profile.min_shading_factor:
+                findings.append(
+                    Finding(
+                        rule_id="CLIM-004",
+                        discipline=Discipline.TECHNICAL,
+                        severity=Severity.MEDIUM,
+                        title=(
+                            f"TS 825 {climate_profile.label}: "
+                            "Güneş kırıcı / gölgeleme katsayısı yetersiz"
+                        ),
+                        description=(
+                            f"Gölgeleme faktörü {project.envelope.shading_factor:.2f}, "
+                            f"bölge minimumu {climate_profile.min_shading_factor:.2f} altında."
+                        ),
+                        recommendation=(
+                            "Güney/batı cephelerinde hareketli güneş kırıcı, derin saçak "
+                            "veya düşük g-değerli güneş kontrol camı uygulayın."
+                        ),
+                        metric_name="climate_shading_factor",
+                        observed_value=project.envelope.shading_factor,
+                        expected_value=f">= {climate_profile.min_shading_factor:.2f}",
+                    )
+                )
 
         summary = (
             f"Teknik Direktör değerlendirmesi tamamlandı: maks açıklık "

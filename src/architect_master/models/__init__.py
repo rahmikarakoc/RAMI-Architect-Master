@@ -14,6 +14,8 @@ from architect_master.models.common import (
     Severity,
 )
 from architect_master.models.knowledge import (
+    ClimateZoneProfile,
+    ClimateZonesKB,
     MaterialPresetEntry,
     MaterialPresetsKB,
     QualityGatePolicy,
@@ -21,6 +23,7 @@ from architect_master.models.knowledge import (
     RuleDefinition,
     RulesetKB,
     ScoringWeightsKB,
+    TypologyWeightOverride,
 )
 from architect_master.models.project import (
     ConstructionSpec,
@@ -60,6 +63,8 @@ __all__ = [
     "AssetKind",
     "BuildingTypology",
     "CameraSpec",
+    "ClimateZoneProfile",
+    "ClimateZonesKB",
     "CompositeScore",
     "ConstructionSpec",
     "CoronaPhysicalMaterial",
@@ -95,5 +100,6 @@ __all__ = [
     "ShotPlan",
     "StructuralSpec",
     "ToneMappingSpec",
+    "TypologyWeightOverride",
     "VisualizationPreferences",
 ]
