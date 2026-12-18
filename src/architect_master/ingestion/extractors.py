@@ -304,6 +304,82 @@ def _classify_cad_disciplines(layers: set[str]) -> list[str]:
     return sorted(disciplines)
 
 
+_FUNCTION_KEYS: tuple[tuple[tuple[str, ...], tuple[str, ...], str], ...] = (
+    (("MUTFAK", "KITCHEN"), ("YEMEK", "DINING"), "kitchen_dining"),
+    (("MUTFAK", "KITCHEN"), (), "kitchen"),
+    (("YEMEK", "DINING"), (), "dining"),
+    (("SALON", "OTURMA", "LIVING"), (), "living"),
+    (("YATAK", "BEDROOM", "SUIT"), (), "bedroom"),
+    (("BANYO", "WC", "BATH", "DUS"), (), "bathroom"),
+    (("CALISMA", "STUDY", "OFIS", "OFFICE"), (), "study"),
+    (("KORIDOR", "HOL", "ANTRE", "CORRIDOR"), (), "circulation"),
+)
+
+
+def _room_function(name: str, idx: int) -> str:
+    """Room function from its label (Turkish or English); unlabeled rooms keep the old default."""
+    up = name.upper().translate(str.maketrans("ÇĞİÖŞÜ", "CGIOSU"))
+    for keys, also, func in _FUNCTION_KEYS:
+        if any(k in up for k in keys) and (not also or any(k in up for k in also)):
+            return func
+    return "living" if idx == 0 else "general_space"
+
+_ROOM_LAYER_KEYS = ("MAHAL", "ROOM", "A-AREA", "AREA", "SPACE", "ODA", "HACIM")
+_NON_ROOM_LAYER_KEYS = ("DUVAR", "WALL", "TARAMA", "HATCH", "MOBILYA", "FURN", "KAPI", "DOOR",
+                        "PENCERE", "WIN", "OLCU", "DIM", "YAZI", "TEXT", "TAHMIN", "CIHAZ", "KAPAK",
+                        "GOVDE", "TEZGAH", "MERMER", "KESIT")
+
+
+_FOOTPRINT_LAYER_KEYS = ("AYAK_IZI", "AYAKIZI", "FOOTPRINT", "A-AREA-GROS", "BRUT")
+
+
+def _is_footprint_layer(layer: str) -> bool:
+    up = layer.upper()
+    return any(k in up for k in _FOOTPRINT_LAYER_KEYS)
+
+
+def _is_room_layer(layer: str) -> bool:
+    up = layer.upper()
+    return any(k in up for k in _ROOM_LAYER_KEYS) and not _is_footprint_layer(layer)
+
+
+def _is_non_room_layer(layer: str) -> bool:
+    up = layer.upper()
+    return any(k in up for k in _NON_ROOM_LAYER_KEYS)
+
+
+def _point_in_polygon(x: float, y: float, pts: list[tuple[float, float]]) -> bool:
+    inside = False
+    j = len(pts) - 1
+    for i, (xi, yi) in enumerate(pts):
+        xj, yj = pts[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+# $INSUNITS code -> metres per drawing unit (AutoCAD DXF reference)
+_DXF_INSUNITS_TO_M = {1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1.0, 14: 0.1}
+
+
+def _dxf_unit_scale(lines: list[str], extent: float) -> float:
+    """Metres per drawing unit: the header's $INSUNITS first, else a size heuristic."""
+    for i, line in enumerate(lines[:-3]):
+        if line == "$INSUNITS" and lines[i + 1] == "70":
+            try:
+                code = int(lines[i + 2])
+            except ValueError:
+                break
+            if code in _DXF_INSUNITS_TO_M:
+                return _DXF_INSUNITS_TO_M[code]
+            break
+        if line == "ENTITIES":
+            break
+    # Unitless drawing: treat > 500 units as millimetres, otherwise metres
+    return 0.001 if extent > 500.0 else 1.0
+
+
 def extract_dxf_metrics(path: Path) -> ExtractedCADMetrics:
     """Extract CAD layer taxonomy, closed LWPOLYLINE room areas, footprint bounds, and labels."""
     text = path.read_text(encoding="utf-8", errors="replace")
@@ -311,6 +387,9 @@ def extract_dxf_metrics(path: Path) -> ExtractedCADMetrics:
 
     layers: set[str] = set()
     text_labels: list[str] = []
+    text_points: list[tuple[str, str, float, float]] = []  # (layer, text, x, y)
+    text_xy: list[float] = []
+    text_val = ""
     all_x: list[float] = []
     all_y: list[float] = []
     closed_polygons: list[tuple[str, list[tuple[float, float]]]] = []
@@ -323,7 +402,11 @@ def extract_dxf_metrics(path: Path) -> ExtractedCADMetrics:
     pending_x: float | None = None
 
     def _flush_entity() -> None:
-        nonlocal poly_pts, pending_x
+        nonlocal poly_pts, pending_x, text_xy, text_val
+        if current_entity in {"TEXT", "MTEXT"} and text_val and len(text_xy) >= 2:
+            text_points.append((current_layer, text_val, text_xy[0], text_xy[1]))
+        text_xy = []
+        text_val = ""
         if current_entity == "LWPOLYLINE" and len(poly_pts) >= 3:
             is_closed = bool(current_flags & 1) or (
                 math.isclose(poly_pts[0][0], poly_pts[-1][0], abs_tol=1e-3)
@@ -362,6 +445,8 @@ def extract_dxf_metrics(path: Path) -> ExtractedCADMetrics:
                 try:
                     x_val = float(val)
                     all_x.append(x_val)
+                    if current_entity in {"TEXT", "MTEXT"} and code == "10" and not text_xy:
+                        text_xy = [x_val]
                     if current_entity == "LWPOLYLINE" and code == "10":
                         pending_x = x_val
                 except ValueError:
@@ -370,6 +455,8 @@ def extract_dxf_metrics(path: Path) -> ExtractedCADMetrics:
                 try:
                     y_val = float(val)
                     all_y.append(y_val)
+                    if current_entity in {"TEXT", "MTEXT"} and code == "20" and len(text_xy) == 1:
+                        text_xy.append(y_val)
                     if current_entity == "LWPOLYLINE" and code == "20" and pending_x is not None:
                         poly_pts.append((pending_x, y_val))
                         pending_x = None
@@ -377,25 +464,37 @@ def extract_dxf_metrics(path: Path) -> ExtractedCADMetrics:
                     pass
             elif code == "1" and current_entity in {"TEXT", "MTEXT"} and val:
                 text_labels.append(val)
+                text_val = val
         idx += 2
 
-    footprint_w = round(max(all_x) - min(all_x), 2) if all_x else 0.0
-    footprint_l = round(max(all_y) - min(all_y), 2) if all_y else 0.0
+    # Footprint: a footprint/gross-area layer when the drawing has one, otherwise the whole
+    # drawing extent (a sheet with several drawings side by side over-states the building).
+    area_pts = [pt for lay, pts in closed_polygons if _is_footprint_layer(lay) for pt in pts]
+    fx = [x for x, _ in area_pts] or all_x
+    fy = [y for _, y in area_pts] or all_y
+    footprint_w = round(max(fx) - min(fx), 2) if fx else 0.0
+    footprint_l = round(max(fy) - min(fy), 2) if fy else 0.0
 
-    # Auto-convert millimeter drawings (> 500 units wide) to meters
-    unit_scale = 0.001 if max(footprint_w, footprint_l) > 500.0 else 1.0
+    unit_scale = _dxf_unit_scale(lines, max(footprint_w, footprint_l))
     footprint_w = round(footprint_w * unit_scale, 2)
     footprint_l = round(footprint_l * unit_scale, 2)
 
+    # Room boundaries: polygons on room/area layers when the drawing has them; otherwise every
+    # closed polygon except walls, hatching, furniture, doors/windows and annotation.
+    room_polys = [(lay, pts) for lay, pts in closed_polygons if _is_room_layer(lay)]
+    if not room_polys:
+        room_polys = [(lay, pts) for lay, pts in closed_polygons if not _is_non_room_layer(lay)]
     rooms: list[ExtractedRoomCandidate] = []
-    for p_idx, (layer, pts) in enumerate(closed_polygons):
+    for p_idx, (layer, pts) in enumerate(room_polys):
         scaled_pts = [(x * unit_scale, y * unit_scale) for x, y in pts]
         area = round(polygon_area_shoelace(scaled_pts), 2)
         if area < 3.0:
             continue
-        label = (
-            text_labels[p_idx] if p_idx < len(text_labels) else f"DXF_Mahal_{p_idx + 1} ({layer})"
-        )
+        inside = [(lay, t) for lay, t, tx, ty in text_points if _point_in_polygon(tx, ty, pts)]
+        names = [t for lay, t in inside if lay == layer] or [t for _, t in inside]
+        if not names and not text_points and p_idx < len(text_labels):
+            names = [text_labels[p_idx]]  # labels without insertion points: keep drawing order
+        label = names[0] if names else f"DXF_Mahal_{p_idx + 1} ({layer})"
         rooms.append(
             ExtractedRoomCandidate(
                 name=label,
@@ -546,7 +645,7 @@ def build_project_from_assets(
     room_specs = [
         RoomSpec(
             name=cand.name[:120],
-            function="living" if idx == 0 else "general_space",
+            function=_room_function(cand.name, idx),
             area_sqm=cand.area_sqm,
             ceiling_height_m=min(cand.ceiling_height_m, max(2.2, floor_height - 0.2)),
             window_area_sqm=round(cand.area_sqm * 0.22, 2),

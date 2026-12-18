@@ -270,9 +270,16 @@ def build_mcp_dispatch_plan(
                 cs.visualization_score,
             )
         )
+        conf = cs.data_confidence
+        if critical:
+            reason = f"{critical} kritik bulgu"
+            fix = "Kritik bulguları çözün"
+        else:
+            reason = f"veri güveni %{conf * 100:.0f}"
+            fix = "Tahmini girdileri ölçülmüş değerlerle doldurun (estimated_fields)"
         msg = (
-            f"Proje '{report.project_id}' readiness=blocked ({critical} kritik bulgu): "
-            "canlı MCP render planı üretilmedi. Kritik bulguları çözün veya "
+            f"Proje '{report.project_id}' readiness=blocked ({reason}): "
+            f"canlı MCP render planı üretilmedi. {fix} veya "
             "bilinçli olarak --allow-blocked kullanın."
         )
         raise BlockedProjectError(msg)
