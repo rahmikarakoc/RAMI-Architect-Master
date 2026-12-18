@@ -23,6 +23,14 @@ _FORBIDDEN_BLENDER_CALLS = frozenset({"system", "popen", "rmtree", "eval", "exec
 _FORBIDDEN_BLENDER_MODULES = frozenset({"subprocess", "shutil", "socket", "urllib", "http"})
 
 
+THREEDSMAX_AUTOMATION_TOOLSET = "automation"
+THREEDSMAX_EXECUTE_TOOL = "execute_maxscript"
+
+
+class BlockedProjectError(ValueError):
+    """Raised when a live render dispatch is requested for a project with blocked readiness."""
+
+
 class MCPTarget(StrEnum):
     """Supported live MCP execution targets."""
 
@@ -119,20 +127,27 @@ def build_3dsmax_mcp_calls(report: MasterAuditReport) -> list[MCPToolCall]:
             dry_run_safe=True,
         ),
         MCPToolCall(
-            step_id="max_02_apply_corona",
+            step_id="max_02_describe_automation",
+            server="3dsmax-mcp",
+            tool="describe_toolset",
+            description="3dsmax-mcp 'automation' araç setini yükle (execute_maxscript şeması).",
+            arguments={"toolset": THREEDSMAX_AUTOMATION_TOOLSET},
+            sha256_payload=_sha256_text(f"describe_toolset:{THREEDSMAX_AUTOMATION_TOOLSET}"),
+            dry_run_safe=True,
+        ),
+        MCPToolCall(
+            step_id="max_03_apply_corona",
             server="3dsmax-mcp",
             tool="call_tool",
             description=(
                 f"Chaos Corona sahne, kamera, ACES OT ve {mat_count} "
                 "CoronaPhysicalMtl malzemesini 3ds Max'e uygula."
             ),
+            # Matches the live 3dsmax-mcp proxy contract: call_tool(name, arguments),
+            # where execute_maxscript takes the MAXScript source in its `code` field.
             arguments={
-                "toolset": "maxscript",
-                "tool": "execute_maxscript",
-                "params": {
-                    "filename": report.corona_strategy.script_filename,
-                    "script": script,
-                },
+                "name": THREEDSMAX_EXECUTE_TOOL,
+                "arguments": {"code": script},
             },
             sha256_payload=_sha256_text(script),
             dry_run_safe=False,
@@ -234,8 +249,33 @@ def build_mcp_dispatch_plan(
     report: MasterAuditReport,
     *,
     target: MCPTarget = MCPTarget.ALL,
+    allow_blocked: bool = False,
 ) -> MCPDispatchPlan:
-    """Compile a safety-verified MCP tool invocation bundle for live studio execution."""
+    """Compile a safety-verified MCP tool invocation bundle for live studio execution.
+
+    Projects whose composite readiness is ``blocked`` (unresolved critical findings) are
+    refused unless ``allow_blocked`` is set, so a failing design is never pushed to a
+    live 3ds Max / Blender scene by accident.
+    """
+    readiness = report.composite_score.readiness_status
+    if readiness == "blocked" and not allow_blocked:
+        cs = report.composite_score
+        critical = sum(
+            d.critical_findings_count
+            for d in (
+                cs.architecture_score,
+                cs.interior_score,
+                cs.technical_score,
+                cs.construction_score,
+                cs.visualization_score,
+            )
+        )
+        msg = (
+            f"Proje '{report.project_id}' readiness=blocked ({critical} kritik bulgu): "
+            "canlı MCP render planı üretilmedi. Kritik bulguları çözün veya "
+            "bilinçli olarak --allow-blocked kullanın."
+        )
+        raise BlockedProjectError(msg)
     calls: list[MCPToolCall] = []
     preflight: list[str] = []
 
@@ -248,6 +288,12 @@ def build_mcp_dispatch_plan(
     if target in {MCPTarget.ARCH_RENDER, MCPTarget.ALL}:
         calls.extend(build_arch_render_mcp_calls(report))
         preflight.append("arch-render-studio_arch-render MCP sunucusu etkin olmalı.")
+
+    if readiness == "blocked":
+        preflight.insert(
+            0,
+            "UYARI: Proje readiness=blocked; plan --allow-blocked ile zorla üretildi.",
+        )
 
     return MCPDispatchPlan(
         project_id=report.project_id,

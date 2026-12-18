@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from architect_master.mcp_bridge.bridge import (
+    BlockedProjectError,
     MCPDispatchPlan,
     MCPTarget,
     MCPToolCall,
@@ -15,6 +16,7 @@ from architect_master.mcp_bridge.bridge import (
 )
 
 __all__ = [
+    "BlockedProjectError",
     "MCPDispatchPlan",
     "MCPTarget",
     "MCPToolCall",

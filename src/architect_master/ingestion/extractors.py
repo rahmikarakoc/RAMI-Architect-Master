@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from architect_master.ingestion.parsers import detect_asset_kind, parse_pdf_asset
 from architect_master.models import (
+    TRACKED_INPUT_FIELDS,
     AssetKind,
     BuildingTypology,
     ConstructionSpec,
@@ -481,6 +482,8 @@ def build_project_from_assets(
     max_length = 24.0
     notes: list[str] = []
     resolved_strs: list[str] = []
+    # Tracked input groups actually measured from a source file; everything else is a default.
+    measured: set[str] = set()
 
     for raw in asset_paths:
         resolved = resolve_safe_path(raw, base_dir) if base_dir is not None else raw.resolve()
@@ -496,6 +499,12 @@ def build_project_from_assets(
             floor_height = bim.estimated_floor_height_m
             wwr = bim.estimated_wwr
             rooms_extracted.extend(bim.rooms)
+            if bim.storey_names:
+                measured.update({"floors", "floor_to_floor_height_m"})
+            if bim.window_count and bim.wall_count:
+                measured.add("envelope.window_to_wall_ratio")
+            if bim.rooms:
+                measured.add("rooms.area_sqm")
             notes.append(
                 f"IFC ({bim.backend}): {len(bim.storey_names)} kat, {len(bim.rooms)} mahal, "
                 f"{bim.wall_count} duvar, tahmini WWR={bim.estimated_wwr:.2f}."
@@ -505,6 +514,8 @@ def build_project_from_assets(
             if max(cad.footprint_width_m, cad.footprint_length_m) > 2.0:
                 max_length = max(cad.footprint_width_m, cad.footprint_length_m)
             rooms_extracted.extend(cad.rooms)
+            if cad.rooms:
+                measured.add("rooms.area_sqm")
             notes.append(
                 f"DXF ({cad.backend}): {len(cad.layers)} katman, "
                 f"{cad.closed_polygon_count} kapalı poligon, "
@@ -515,6 +526,11 @@ def build_project_from_assets(
             notes.append(
                 f"PDF ({pdf.backend}): {pdf.page_count} sayfa, pafta {pdf.sheet_format}, "
                 f"ölçekler={pdf.detected_scales or ['belirtilmemiş']}."
+            )
+        elif kind == AssetKind.IMAGE:
+            notes.append(
+                f"Görsel ({resolved.name}): yalnızca dosya boyutu okundu; görsel içerik "
+                "analizi yok, bu dosyadan hiçbir proje değeri çıkarılmadı."
             )
 
     if not rooms_extracted:
@@ -585,4 +601,5 @@ def build_project_from_assets(
         visualization=VisualizationPreferences(),
         asset_paths=resolved_strs,
         design_notes=" | ".join(notes),
+        estimated_fields=[f for f in TRACKED_INPUT_FIELDS if f not in measured],
     )

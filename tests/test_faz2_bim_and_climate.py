@@ -298,5 +298,89 @@ def test_build_project_from_assets_and_cli_extract_project(
     # Audit the extracted YAML directly via ChiefArchitectEngine
     reloaded = load_and_validate_yaml(out_yaml, ProjectInput)
     engine = ChiefArchitectEngine(kb_dir=kb_dir)
-    report = engine.run_audit(reloaded)
-    assert report.composite_score.overall_score >= 75.0
+    report = engine.run_audit(reloaded, asset_base_dir=out_yaml.parent)
+    comp = report.composite_score
+    # IFC gives storeys, floor height, WWR and room areas; structure, envelope U-values,
+    # MEP, safety etc. are assumptions and must lower confidence and readiness.
+    assert "floors" not in reloaded.estimated_fields
+    assert "rooms.area_sqm" not in reloaded.estimated_fields
+    assert "structure" in reloaded.estimated_fields
+    assert 0.0 < comp.data_confidence < 1.0
+    assert comp.readiness_status != "production_ready"
+    assert comp.estimated_fields == reloaded.estimated_fields
+
+
+def _write_min_png(path: Path, width: int = 64, height: int = 32) -> None:
+    import struct
+    import zlib
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        crc = struct.pack(">I", zlib.crc32(tag + data))
+        return struct.pack(">I", len(data)) + tag + data + crc
+
+    raw = b"".join(b"\x00" + b"\x80\x80\x80" * width for _ in range(height))
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    path.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
+
+
+@pytest.mark.integration
+def test_extract_project_paths_are_relative_to_output_yaml(
+    kb_dir: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project_dir = tmp_path / "proje"
+    (project_dir / "refs").mkdir(parents=True)
+    _write_min_png(project_dir / "refs" / "ref.png")
+    monkeypatch.chdir(tmp_path)  # shell cwd differs from the YAML folder
+
+    out_yaml = project_dir / "project.yaml"
+    args = ["extract-project", "proje/refs/ref.png", "--project-id", "rel_01", "--name", "Rel"]
+    assert main([*args, "--output", str(out_yaml)]) == 0
+    reloaded = load_and_validate_yaml(out_yaml, ProjectInput)
+    assert reloaded.asset_paths == ["refs/ref.png"]
+    # An image is not analysed yet, so nothing in the project counts as measured.
+    from architect_master.models import TRACKED_INPUT_FIELDS
+
+    assert reloaded.estimated_fields == list(TRACKED_INPUT_FIELDS)
+
+    out_dir = tmp_path / "out"
+    assert main(["analyze", str(out_yaml), "--out-dir", str(out_dir), "--kb-dir", str(kb_dir)]) == 0
+
+    # An output folder that cannot reach the asset is rejected up front.
+    elsewhere = tmp_path / "baska" / "project.yaml"
+    assert main([*args, "--output", str(elsewhere)]) == 2
+    assert not elsewhere.exists()
+
+
+@pytest.mark.unit
+def test_data_confidence_scales_score_and_caps_readiness(
+    sample_project: ProjectInput,
+    kb_dir: Path,
+) -> None:
+    from architect_master.models import TRACKED_INPUT_FIELDS
+
+    engine = ChiefArchitectEngine(kb_dir=kb_dir)
+    full = engine.run_audit(sample_project).composite_score
+    assert full.data_confidence == 1.0
+    assert full.estimated_fields == []
+
+    assumed = sample_project.model_copy(update={"estimated_fields": list(TRACKED_INPUT_FIELDS)})
+    blind = engine.run_audit(assumed).composite_score
+    assert blind.data_confidence == 0.0
+    assert blind.overall_score == pytest.approx(full.overall_score / 2, abs=0.05)
+    assert blind.readiness_status in {"revision_required", "blocked"}
+
+    one_guess = sample_project.model_copy(update={"estimated_fields": ["mep"]})
+    near = engine.run_audit(one_guess).composite_score
+    assert near.readiness_status != "production_ready"
+
+    with pytest.raises(ValidationError, match="Unknown estimated_fields"):
+        ProjectInput.model_validate(
+            {**sample_project.model_dump(), "estimated_fields": ["not_a_field"]}
+        )

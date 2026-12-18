@@ -86,7 +86,8 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
     print(
         f"[OK] Project '{report.project_name}' audited: "
         f"Overall={report.composite_score.overall_score:.1f} "
-        f"({report.composite_score.grade.value}, {report.composite_score.readiness_status})"
+        f"({report.composite_score.grade.value}, {report.composite_score.readiness_status}, "
+        f"data_confidence={report.composite_score.data_confidence:.0%})"
     )
     for key, path in written.items():
         print(f"  - {key}: {path}")
@@ -104,6 +105,21 @@ def _cmd_extract_project(args: argparse.Namespace) -> int:
         typology=BuildingTypology(args.typology),
     )
     out_path = Path(args.output)
+    # `analyze` resolves asset_paths relative to the YAML's own folder (and refuses paths
+    # that escape it), so store them relative to the output file, not the shell's cwd.
+    out_dir = out_path.parent.resolve()
+    portable_assets: list[str] = []
+    for asset in asset_paths:
+        try:
+            portable_assets.append(asset.resolve().relative_to(out_dir).as_posix())
+        except ValueError:
+            msg = (
+                f"Asset '{asset}' is outside the output folder '{out_dir}'; "
+                "'analyze' could not open it. Write the project YAML into the assets' "
+                "folder or one of its parent folders."
+            )
+            raise ValueError(msg) from None
+    project = project.model_copy(update={"asset_paths": portable_assets})
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(
         yaml.safe_dump(project.model_dump(mode="json"), sort_keys=False, allow_unicode=True),
@@ -188,7 +204,9 @@ def _cmd_mcp_plan(args: argparse.Namespace) -> int:
     report = MasterAuditReport.model_validate_json(
         Path(args.audit_report).read_text(encoding="utf-8")
     )
-    plan = build_mcp_dispatch_plan(report, target=MCPTarget(args.target))
+    plan = build_mcp_dispatch_plan(
+        report, target=MCPTarget(args.target), allow_blocked=args.allow_blocked
+    )
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(plan.model_dump_json(indent=2) + "\n", encoding="utf-8")
@@ -307,6 +325,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Target MCP server group",
     )
     p_mcp.add_argument("--output", required=True, help="Output MCP dispatch JSON file")
+    p_mcp.add_argument(
+        "--allow-blocked",
+        action="store_true",
+        help="Compile a plan even when the audit readiness is 'blocked'",
+    )
     p_mcp.set_defaults(func=_cmd_mcp_plan)
 
     p_pr = sub.add_parser(
@@ -315,7 +338,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_pr.add_argument("--verdict", required=True, help="Quality Gate verdict JSON path")
     p_pr.add_argument("--audit-report", default=None, help="Optional MasterAuditReport JSON path")
-    p_pr.add_argument("--base-coverage", type=float, default=None, help="Optional base line cov %")
+    p_pr.add_argument("--base-coverage", type=float, default=None, help="Optional base line cov %%")
     p_pr.add_argument("--output", required=True, help="Output Markdown comment path")
     p_pr.set_defaults(func=_cmd_pr_comment)
 

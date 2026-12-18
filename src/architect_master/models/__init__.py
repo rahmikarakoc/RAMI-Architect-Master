@@ -26,6 +26,7 @@ from architect_master.models.knowledge import (
     TypologyWeightOverride,
 )
 from architect_master.models.project import (
+    TRACKED_INPUT_FIELDS,
     ConstructionSpec,
     EnvelopeSpec,
     IngestedAsset,
@@ -59,6 +60,7 @@ from architect_master.models.scoring import (
 )
 
 __all__ = [
+    "TRACKED_INPUT_FIELDS",
     "ActionItem",
     "AssetKind",
     "BuildingTypology",

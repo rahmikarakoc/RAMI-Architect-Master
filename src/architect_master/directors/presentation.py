@@ -51,6 +51,15 @@ class PresentationDirector(BaseDirector):
                 f"({composite_score.grade.value}) — Durum: {composite_score.readiness_status}"
             ),
             (
+                f"Veri Güveni: %{composite_score.data_confidence * 100:.0f} — "
+                + (
+                    "Tahmini (ölçülmemiş) girdi grupları: "
+                    + ", ".join(composite_score.estimated_fields)
+                    if composite_score.estimated_fields
+                    else "tüm izlenen girdiler sağlanmış/ölçülmüş"
+                )
+            ),
+            (
                 f"Mimari Skor: {composite_score.architecture_score.final_score:.1f} | "
                 f"İç Mimarlık Skoru: {composite_score.interior_score.final_score:.1f} | "
                 f"Teknik: {composite_score.technical_score.final_score:.1f} | "
@@ -121,6 +130,17 @@ class PresentationDirector(BaseDirector):
                 f"**{composite_score.overall_score:.1f}** | "
                 f"**{composite_score.grade.value}** | "
                 f"`{composite_score.readiness_status}` |"
+            ),
+            "",
+            (
+                f"**Veri Güveni:** %{composite_score.data_confidence * 100:.0f} — "
+                + (
+                    "genel skor, ölçülmemiş/varsayılan girdiler nedeniyle düşürüldü. "
+                    "Tahmini girdi grupları: "
+                    + ", ".join(f"`{f}`" for f in composite_score.estimated_fields)
+                    if composite_score.estimated_fields
+                    else "tüm izlenen girdiler sağlanmış/ölçülmüş."
+                )
             ),
             "",
             "## 2. Alınan Dosya & Model Envanteri (PDF / DWG / DXF / IFC / Görsel)",

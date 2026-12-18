@@ -474,6 +474,15 @@
     "envelope": {
       "$ref": "#/$defs/EnvelopeSpec"
     },
+    "estimated_fields": {
+      "description": "Input groups whose values were NOT measured from source assets but filled with defaults/assumptions. Empty means every value was supplied or measured.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Estimated Fields",
+      "type": "array"
+    },
     "floor_to_floor_height_m": {
       "maximum": 15.0,
       "minimum": 2.4,

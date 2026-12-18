@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from architect_master.converters import (
     convert_camera,
     convert_light,
@@ -98,47 +100,114 @@ def resolve_scene_materials(
     return results
 
 
+# Corona 14 (3ds Max) solver indices, confirmed against a live Corona 14 renderer whose
+# defaults (Path Tracing + UHD Cache) read back as 1 and 2. Unknown names are left untouched.
+_CORONA_PRIMARY_SOLVERS: dict[str, int] = {"path tracing": 1}
+_CORONA_SECONDARY_SOLVERS: dict[str, int] = {"path tracing": 1, "uhd cache": 2}
+
+# Corona 10+ moved tone mapping into an operator chain (renderer.colorMap_pipeline,
+# linked through colorMappingOperator_nextOperator). Each value is applied to whichever
+# operator in the chain exposes the property; missing operators are reported, not faked.
+_CORONA_TONE_PROPERTIES: tuple[tuple[str, str], ...] = (
+    ("colorMappingOperator_simpleExposure", "exposure_ev"),
+    ("colorMappingOperator_contrast", "contrast"),
+    ("colorMappingOperator_colorTemperature", "white_balance_kelvin"),
+    ("colorMappingOperator_highlightCompression", "highlight_compression"),
+)
+
+_RENDER_ELEMENT_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]{1,63}$")
+_MEDIT_SLOT_COUNT = 24
+
+
 def compile_corona_maxscript(
     project_name: str,
     recipe: RenderRecipe,
     materials: list[CoronaPhysicalMaterial],
 ) -> str:
-    """Generate a production-safe 3ds Max / Chaos Corona MaxScript (.ms) setup file."""
+    """Generate a 3ds Max / Chaos Corona (v10+, verified on Corona 14) MaxScript setup file.
+
+    The script never deletes existing scene data, applies only properties that exist on the
+    running Corona build, and returns a one-line summary (plus warnings for anything it could
+    not apply) as its result, so an MCP caller can see exactly what happened.
+    """
     safe_project = escape_maxscript_string(project_name)
     safe_cam = escape_maxscript_string(recipe.camera.name)
+    tone = recipe.tone_mapping
     lines: list[str] = [
-        f"-- Architect-Master v1 | Chaos Corona Setup Script ({safe_project})",
+        f"-- Architect-Master | Chaos Corona Setup Script ({safe_project})",
         f"-- Recipe: {recipe.recipe_id} | Mood: {recipe.mood.value}",
+        "-- Target: Corona 10+ (operator-based tone mapping); verified on Corona 14.",
         "(",
+        "    local amWarnings = #()",
         "    if classOf renderers.current != Corona then (",
         "        renderers.current = Corona()",
         "    )",
         "    local cr = renderers.current",
         f"    renderWidth = {recipe.resolution_width}",
         f"    renderHeight = {recipe.resolution_height}",
+        "    cr.adaptivity_enable = true",
         f"    cr.adaptivity_targetError = {recipe.noise_limit_pct:.2f}",
         f"    cr.progressive_passLimit = {recipe.max_samples}",
-        f"    cr.gi_primarySolver = 0 -- {escape_maxscript_string(recipe.gi_primary)}",
-        f"    cr.gi_secondarySolver = 4 -- {escape_maxscript_string(recipe.gi_secondary)}",
-        "    cr.denoise_filterType = 2 -- Corona High Quality Denoiser",
-        f"    cr.colorMap_simpleExposure = {recipe.tone_mapping.exposure_ev:.3f}",
-        f"    cr.colorMap_highlightCompression = {recipe.tone_mapping.highlight_compression:.2f}",
-        f"    cr.colorMap_contrast = {recipe.tone_mapping.contrast:.2f}",
-        f"    cr.colorMap_colorTemp = {recipe.tone_mapping.white_balance_kelvin:.1f}",
-        "",
-        "    -- Physical Camera (Two-Point Vertical Tilt Shift)",
-        f'    local cam = CoronaCam name:"{safe_cam}"',
-        f"    cam.focalLength = {recipe.camera.focal_length_mm:.2f}",
-        f"    cam.filmWidth = {recipe.camera.sensor_width_mm:.2f}",
-        f"    cam.fStop = {recipe.camera.f_stop:.2f}",
-        f"    cam.shutterSpeed = {1.0 / recipe.camera.shutter_speed_s:.2f}",
-        f"    cam.iso = {recipe.camera.iso}",
-        f"    cam.autoVerticalTilt = {str(recipe.camera.vertical_tilt_correction).lower()}",
-        f"    cam.enableDof = {str(recipe.camera.dof_enabled).lower()}",
-        f"    cam.pos = [0, -12000, {recipe.camera.eye_height_m * 1000.0:.1f}]",
-        "",
-        "    -- Calibrated CoronaPhysicalMtl Library",
     ]
+
+    for prop, table, label in (
+        ("shading_primarySolver", _CORONA_PRIMARY_SOLVERS, recipe.gi_primary),
+        ("shading_secondarySolver", _CORONA_SECONDARY_SOLVERS, recipe.gi_secondary),
+    ):
+        safe_label = escape_maxscript_string(label)
+        index = table.get(label.strip().lower())
+        if index is None:
+            lines.append(
+                f"    append amWarnings \"{prop}: unknown solver '{safe_label}' left as is\""
+            )
+        else:
+            lines.append(f"    cr.{prop} = {index} -- {safe_label}")
+
+    lines.extend(
+        [
+            "    -- Denoiser left as configured: its index mapping is not verified for Corona 14.",
+            "",
+            "    -- Tone mapping: walk the operator pipeline and set what each operator exposes",
+            "    local toneProps = #(",
+        ]
+    )
+    tone_entries = [
+        f'        #("{prop}", {float(getattr(tone, field)):.4f})'
+        for prop, field in _CORONA_TONE_PROPERTIES
+    ]
+    lines.append(",\n".join(tone_entries))
+    lines.extend(
+        [
+            "    )",
+            "    local toneApplied = #()",
+            "    local op = cr.colorMap_pipeline",
+            "    local guard = 0",
+            "    while op != undefined and guard < 64 do (",
+            "        guard += 1",
+            "        for tp in toneProps where isProperty op tp[1] do (",
+            "            setProperty op tp[1] tp[2]",
+            "            appendIfUnique toneApplied tp[1]",
+            "        )",
+            '        op = if isProperty op "colorMappingOperator_nextOperator" then '
+            "op.colorMappingOperator_nextOperator else undefined",
+            "    )",
+            "    for tp in toneProps where findItem toneApplied tp[1] == 0 do "
+            '(append amWarnings ("tone operator not in pipeline: " + tp[1]))',
+            "",
+            "    -- Corona camera (two-point perspective via auto vertical tilt)",
+            f'    local cam = CoronaCam name:"{safe_cam}"',
+            f"    cam.focalLength = {recipe.camera.focal_length_mm:.2f}",
+            f"    cam.sensorWidth = {recipe.camera.sensor_width_mm:.2f}",
+            f"    cam.fStop = {recipe.camera.f_stop:.2f}",
+            f"    cam.shutterSpeed = {1.0 / recipe.camera.shutter_speed_s:.2f}",
+            f"    cam.iso = {recipe.camera.iso}",
+            f"    cam.autoVerticalTilt = {str(recipe.camera.vertical_tilt_correction).lower()}",
+            f"    cam.enableDof = {str(recipe.camera.dof_enabled).lower()}",
+            f"    cam.pos = [0, -12000, {recipe.camera.eye_height_m * 1000.0:.1f}]",
+            "",
+            "    -- CoronaPhysicalMtl library, stored in Material Editor slots so it persists",
+        ]
+    )
 
     for idx, mat in enumerate(materials, start=1):
         safe_mat = escape_maxscript_string(mat.name)
@@ -156,25 +225,60 @@ def compile_corona_maxscript(
                 f"    mat_{idx}.baseIor = {mat.ior:.3f}",
                 f"    mat_{idx}.clearcoatAmount = {mat.clearcoat_amount:.3f}",
                 f"    mat_{idx}.refractionAmount = {mat.refraction_amount:.3f}",
-                f"    mat_{idx}.thinShell = {str(mat.thin_shell).lower()}",
+                f"    mat_{idx}.useThinMode = {str(mat.thin_shell).lower()}",
             ]
         )
+        if idx <= _MEDIT_SLOT_COUNT:
+            lines.append(f"    meditMaterials[{idx}] = mat_{idx}")
+        else:
+            lines.append(
+                f'    append amWarnings "material {safe_mat}: no free Material Editor slot"'
+            )
 
     lines.extend(
         [
             "",
-            "    -- Render Elements & LightMix Setup",
+            "    -- Render elements: add the recipe's elements that are missing; keep existing ones",
             "    local re = maxOps.GetCurRenderElementMgr()",
-            "    re.RemoveAllRenderElements()",
+            "    local elementsAdded = 0",
+            "    local wanted = #(",
         ]
     )
+    element_names: list[str] = []
     for element in recipe.render_elements:
-        safe_el = escape_maxscript_string(element)
-        lines.append(f'    -- Required Render Element: "{safe_el}"')
-
+        if not _RENDER_ELEMENT_NAME_RE.match(element):
+            msg = f"Render element name '{element}' is not a valid MaxScript class name"
+            raise ValueError(msg)
+        element_names.append(f'        "{element}"')
+    lines.append(",\n".join(element_names) if element_names else "")
     lines.extend(
         [
-            f'    format "Architect-Master Corona setup completed for {safe_project}\\n"',
+            "    )",
+            "    for nm in wanted do (",
+            "        local cls = try (execute nm) catch (undefined)",
+            "        if cls == undefined or classOf cls != RenderElement then (",
+            '            append amWarnings ("render element class not available: " + nm)',
+            "        ) else (",
+            "            local present = false",
+            "            for i = 0 to re.NumRenderElements() - 1 do (",
+            "                if classOf (re.GetRenderElement i) == cls do present = true",
+            "            )",
+            "            if not present do (",
+            "                re.AddRenderElement (cls elementName:nm)",
+            "                elementsAdded += 1",
+            "            )",
+            "        )",
+            "    )",
+            "",
+            '    local summary = stringstream ""',
+            (
+                '    format "Architect-Master Corona setup: %; tone ops=%/%; '
+                'materials=%; render elements added=%" '
+                f'"{safe_project}" toneApplied.count toneProps.count {len(materials)} '
+                "elementsAdded to:summary"
+            ),
+            '    for w in amWarnings do format " | WARN %" w to:summary',
+            "    summary as string",
             ")",
         ]
     )
@@ -265,8 +369,10 @@ def compile_cycles_blender_script(
             '    print(f"Architect-Master Cycles setup completed for {project_title}")',
             "",
             "",
-            'if __name__ == "__main__":',
-            "    configure_scene()",
+            "# Called unconditionally: blender-mcp's execute_code runs this source with",
+            "# __name__ == 'builtins', so an `if __name__ == '__main__'` guard would silently",
+            "# skip the whole setup while the MCP call still reports success.",
+            "configure_scene()",
         ]
     )
     return "\n".join(lines) + "\n"

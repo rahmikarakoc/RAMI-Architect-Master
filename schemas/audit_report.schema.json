@@ -158,6 +158,21 @@
         "construction_score": {
           "$ref": "#/$defs/DisciplineScore"
         },
+        "data_confidence": {
+          "default": 1.0,
+          "description": "Share of tracked input groups that were measured/supplied, not assumed.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Data Confidence",
+          "type": "number"
+        },
+        "estimated_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Estimated Fields",
+          "type": "array"
+        },
         "grade": {
           "$ref": "#/$defs/ScoreGrade"
         },

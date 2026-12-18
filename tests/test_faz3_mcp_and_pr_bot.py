@@ -13,13 +13,15 @@ from architect_master.ci import PR_COMMENT_MARKER, render_pr_comment
 from architect_master.cli import main
 from architect_master.engines import ChiefArchitectEngine
 from architect_master.mcp_bridge import (
+    BlockedProjectError,
     MCPDispatchPlan,
     MCPTarget,
     build_mcp_dispatch_plan,
     verify_blender_script_safety,
     verify_maxscript_safety,
 )
-from architect_master.validation import SecurityError
+from architect_master.models import ProjectInput as _ProjectInput
+from architect_master.validation import SecurityError, load_and_validate_yaml
 
 if TYPE_CHECKING:
     from architect_master.models import ProjectInput
@@ -57,7 +59,7 @@ def test_mcp_dispatch_plan_all_targets_and_cli(
     report = engine.run_audit(sample_project)
 
     plan_all = build_mcp_dispatch_plan(report, target=MCPTarget.ALL)
-    assert len(plan_all.calls) == 7
+    assert len(plan_all.calls) == 8
     servers = {call.server for call in plan_all.calls}
     assert servers == {"3dsmax-mcp", "blender", "arch-render-studio_arch-render"}
     assert all(len(call.sha256_payload) == 64 for call in plan_all.calls)
@@ -87,7 +89,7 @@ def test_mcp_dispatch_plan_all_targets_and_cli(
     )
     reloaded = MCPDispatchPlan.model_validate_json(plan_out.read_text(encoding="utf-8"))
     assert reloaded.project_id == sample_project.project_id
-    assert len(reloaded.calls) == 7
+    assert len(reloaded.calls) == 8
 
 
 @pytest.mark.ci_tools
@@ -181,3 +183,51 @@ def test_all_github_actions_uses_are_pinned_to_commit_sha() -> None:
         assert all_uses, f"No actions found in {wf.name}"
         for line in all_uses:
             assert _SHA_PIN_RE.search(line), f"Unpinned GitHub Action in {wf.name}: {line}"
+
+
+@pytest.mark.integration
+def test_3dsmax_calls_match_live_proxy_contract(
+    sample_project: ProjectInput,
+    kb_dir: Path,
+) -> None:
+    report = ChiefArchitectEngine(kb_dir=kb_dir).run_audit(sample_project)
+    plan = build_mcp_dispatch_plan(report, target=MCPTarget.THREEDSMAX)
+
+    assert [c.tool for c in plan.calls] == [
+        "list_max_instances",
+        "describe_toolset",
+        "call_tool",
+    ]
+    assert plan.calls[1].arguments == {"toolset": "automation"}
+    apply = plan.calls[2]
+    assert set(apply.arguments) == {"name", "arguments"}
+    assert apply.arguments["name"] == "execute_maxscript"
+    assert apply.arguments["arguments"] == {"code": report.corona_strategy.generated_script}
+
+
+@pytest.mark.integration
+def test_blocked_project_refuses_live_dispatch_unless_forced(
+    kb_dir: Path,
+    tmp_path: Path,
+) -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    project_path = repo_root / "examples" / "oval_avlu_evi_r03_audit.yaml"
+    project = load_and_validate_yaml(project_path, _ProjectInput)
+    report = ChiefArchitectEngine(kb_dir=kb_dir).run_audit(
+        project, asset_base_dir=project_path.parent
+    )
+    assert report.composite_score.readiness_status == "blocked"
+
+    with pytest.raises(BlockedProjectError, match="blocked"):
+        build_mcp_dispatch_plan(report, target=MCPTarget.ALL)
+
+    forced = build_mcp_dispatch_plan(report, target=MCPTarget.ALL, allow_blocked=True)
+    assert forced.preflight_checks[0].startswith("UYARI")
+
+    audit_path = tmp_path / "blocked_audit.json"
+    audit_path.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    plan_out = tmp_path / "plan.json"
+    assert main(["mcp-plan", str(audit_path), "--output", str(plan_out)]) == 2
+    assert not plan_out.exists()
+    assert main(["mcp-plan", str(audit_path), "--output", str(plan_out), "--allow-blocked"]) == 0
+    assert plan_out.exists()

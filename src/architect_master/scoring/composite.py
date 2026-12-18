@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from architect_master.converters.corona_cycles import clamp
 from architect_master.models import (
+    TRACKED_INPUT_FIELDS,
     CompositeScore,
     CriterionScore,
     Discipline,
@@ -62,6 +63,17 @@ def _score_discipline_from_findings(
         critical_findings_count=sum(1 for f in relevant if f.severity == Severity.CRITICAL),
         high_findings_count=sum(1 for f in relevant if f.severity == Severity.HIGH),
     )
+
+
+# Below this confidence a project cannot be more than "revision_required"; at full confidence
+# readiness is decided by score and findings alone.
+CONDITIONAL_PASS_MIN_CONFIDENCE = 0.75
+
+
+def compute_data_confidence(project: ProjectInput) -> float:
+    """Share of tracked input groups that were measured or supplied rather than assumed."""
+    estimated = set(project.estimated_fields) & set(TRACKED_INPUT_FIELDS)
+    return round(1.0 - len(estimated) / len(TRACKED_INPUT_FIELDS), 4)
 
 
 def evaluate_composite_score(
@@ -127,18 +139,19 @@ def evaluate_composite_score(
         penalties,
     )
 
-    overall = round(
-        clamp(
-            arch_score.final_score * weights.get("architecture", 0.30)
-            + int_score.final_score * weights.get("interior", 0.25)
-            + tech_score.final_score * weights.get("technical", 0.20)
-            + const_score.final_score * weights.get("construction", 0.15)
-            + viz_score.final_score * weights.get("visualization", 0.10),
-            0.0,
-            100.0,
-        ),
-        2,
+    confidence = compute_data_confidence(project)
+    weighted = clamp(
+        arch_score.final_score * weights.get("architecture", 0.30)
+        + int_score.final_score * weights.get("interior", 0.25)
+        + tech_score.final_score * weights.get("technical", 0.20)
+        + const_score.final_score * weights.get("construction", 0.15)
+        + viz_score.final_score * weights.get("visualization", 0.10),
+        0.0,
+        100.0,
     )
+    # Assumed inputs make every discipline score look better than the evidence supports,
+    # so the composite is scaled by data confidence: fully assumed input halves it.
+    overall = round(weighted * (0.5 + 0.5 * confidence), 2)
 
     total_critical = sum(1 for f in all_findings if f.severity == Severity.CRITICAL)
     if total_critical > 0 or overall < 55.0:
@@ -149,6 +162,11 @@ def evaluate_composite_score(
         readiness = "conditional_pass"
     else:
         readiness = "production_ready"
+
+    if confidence < 1.0 and readiness == "production_ready":
+        readiness = "conditional_pass"
+    if confidence < CONDITIONAL_PASS_MIN_CONFIDENCE and readiness == "conditional_pass":
+        readiness = "revision_required"
 
     est_gain = sum(item.estimated_score_impact for item in improvements[:5])
     projected = round(clamp(overall + min(est_gain, 100.0 - overall), 0.0, 99.0), 2)
@@ -163,4 +181,6 @@ def evaluate_composite_score(
         construction_score=const_score,
         visualization_score=viz_score,
         projected_score_after_improvements=projected,
+        data_confidence=confidence,
+        estimated_fields=list(project.estimated_fields),
     )

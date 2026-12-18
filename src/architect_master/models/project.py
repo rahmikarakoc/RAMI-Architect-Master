@@ -2,9 +2,30 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from architect_master.models.common import AssetKind, BuildingTypology, LightingMood, RenderEngine
+
+# Input groups whose provenance is tracked. Each one that was filled with a default instead
+# of a measured/supplied value lowers the audit's data confidence (see scoring.composite).
+TRACKED_INPUT_FIELDS: tuple[str, ...] = (
+    "floors",
+    "floor_to_floor_height_m",
+    "gross_area_sqm",
+    "rooms.area_sqm",
+    "rooms.window_area_sqm",
+    "rooms.daylight_factor_pct",
+    "rooms.acoustic_rt60_s",
+    "rooms.illuminance_lux",
+    "rooms.primary_materials",
+    "structure",
+    "envelope.u_values",
+    "envelope.window_to_wall_ratio",
+    "envelope.detailing",
+    "mep",
+    "safety",
+    "construction",
+)
 
 
 class IngestedAsset(BaseModel):
@@ -161,6 +182,24 @@ class ProjectInput(BaseModel):
     visualization: VisualizationPreferences = Field(default_factory=VisualizationPreferences)
     asset_paths: list[str] = Field(default_factory=list)
     design_notes: str = Field(default="", max_length=4000)
+    estimated_fields: list[str] = Field(
+        default_factory=list,
+        max_length=len(TRACKED_INPUT_FIELDS),
+        description=(
+            "Input groups whose values were NOT measured from source assets but filled "
+            "with defaults/assumptions. Empty means every value was supplied or measured."
+        ),
+    )
+
+    @field_validator("estimated_fields")
+    @classmethod
+    def validate_estimated_fields(cls, value: list[str]) -> list[str]:
+        """Only accept known tracked input groups, de-duplicated in canonical order."""
+        unknown = sorted(set(value) - set(TRACKED_INPUT_FIELDS))
+        if unknown:
+            msg = f"Unknown estimated_fields entries: {unknown}"
+            raise ValueError(msg)
+        return [f for f in TRACKED_INPUT_FIELDS if f in set(value)]
 
     @model_validator(mode="after")
     def validate_area_consistency(self) -> ProjectInput:

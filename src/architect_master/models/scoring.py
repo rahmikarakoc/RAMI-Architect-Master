@@ -52,3 +52,10 @@ class CompositeScore(BaseModel):
     construction_score: DisciplineScore
     visualization_score: DisciplineScore
     projected_score_after_improvements: float = Field(..., ge=0.0, le=100.0)
+    data_confidence: float = Field(
+        default=1.0,
+        ge=0.0,
+        le=1.0,
+        description="Share of tracked input groups that were measured/supplied, not assumed.",
+    )
+    estimated_fields: list[str] = Field(default_factory=list)
